@@ -2,7 +2,7 @@
 // registered without routing through go-idempotency.
 //
 // Use New with governed package trees. In those packages, outside _test.go
-// files, the analyzer inspects two registration forms:
+// files, the analyzer inspects three registration forms:
 //
 //   - go-jsonrpc Registry.Register calls. go-jsonrpc carries no read or write
 //     marker, so every registered method is presumed to mutate state unless it
@@ -11,8 +11,10 @@
 //   - net/http ServeMux.Handle and HandleFunc calls, and the package-level
 //     http.Handle and http.HandleFunc, whose constant pattern starts with the
 //     POST, PUT, PATCH or DELETE method.
+//   - go-router Builder.Register calls whose Route composite literal lists one
+//     of those methods as a constant in Methods.
 //
-// Patterns without a constant mutating method are not inspected,
+// Patterns and routes without a constant mutating method are not inspected,
 // nor is a registration whose arguments come from one multi-value call.
 //
 // A registration routes through go-idempotency only when its handler
@@ -25,11 +27,12 @@
 // Only that one hop is followed. Constants, error types, keys and other
 // go-idempotency declarations are not routing. A go-jsonrpc registry is also
 // covered when the package passes it to jsonrpc.NewDispatcher with a
-// jsonrpc.WithMiddleware option that routes, and a mux or registry variable
-// or field is covered when the package passes it directly to a routing entry
-// point. Idempotency implemented behind an application interface, in another
-// package, or without go-idempotency is not recognized and needs the marker
-// or migration.
+// jsonrpc.WithMiddleware option that routes, a go-router builder is covered
+// when it is assigned from router.New with a router.WithMiddleware option that
+// routes, and a mux or registry variable or field is covered when the package
+// passes it directly to a routing entry point. Idempotency implemented behind
+// an application interface, in another package, in go-router groups, or
+// without go-idempotency is not recognized and needs the marker or migration.
 //
 // The //analysis:idempotent marker must stand on its own line immediately
 // above the registration; a trailing comment on another statement never
@@ -60,6 +63,7 @@ const (
 	markerPrefix      = "//analysis:idempotent"
 	idempotencyModule = "github.com/faustbrian/go-idempotency"
 	jsonrpcModule     = "github.com/faustbrian/go-jsonrpc"
+	routerModule      = "github.com/faustbrian/go-router"
 )
 
 // entryPoints are the go-idempotency methods, by receiver type, that run a
@@ -179,6 +183,14 @@ func run(pass *analysis.Pass) {
 		current := fileRegistrations{file: file}
 		ast.Inspect(file, func(node ast.Node) bool {
 			switch node := node.(type) {
+			case *ast.AssignStmt:
+				check.recordBuilderCoverage(node.Lhs, node.Rhs)
+			case *ast.ValueSpec:
+				names := make([]ast.Expr, 0, len(node.Names))
+				for _, name := range node.Names {
+					names = append(names, name)
+				}
+				check.recordBuilderCoverage(names, node.Values)
 			case *ast.CallExpr:
 				check.recordCoverage(node)
 				if found, ok := check.registration(node); ok {
@@ -229,6 +241,15 @@ func (check *checker) registration(call *ast.CallExpr) (registration, bool) {
 			return registration{}, false
 		}
 		return check.newRegistration(call, call.Args[1], fmt.Sprintf("HTTP route %q", pattern)), true
+	case routerRegistration(function):
+		// Register has one parameter, so it always has exactly one argument.
+		description, ok := check.routerRoute(call.Args[0])
+		if !ok {
+			return registration{}, false
+		}
+		// The whole Route literal is the handler: its Handler and Middleware
+		// fields both decide routing.
+		return check.newRegistration(call, call.Args[0], description), true
 	default:
 		return registration{}, false
 	}
@@ -241,6 +262,60 @@ func (check *checker) newRegistration(call *ast.CallExpr, handler ast.Expr, desc
 		handler:     handler,
 		description: description,
 	}
+}
+
+// routerRoute describes a go-router Route literal with a constant mutating
+// method in Methods.
+func (check *checker) routerRoute(expression ast.Expr) (string, bool) {
+	literal, ok := ast.Unparen(expression).(*ast.CompositeLit)
+	if !ok {
+		return "", false
+	}
+	route := check.pass.TypesInfo.TypeOf(literal).Underlying().(*types.Struct)
+	method, path := "", ""
+	for index, element := range literal.Elts {
+		// Struct literals are either keyed by field identifiers or list every
+		// field in declaration order.
+		name, value := route.Field(index).Name(), element
+		if field, keyed := element.(*ast.KeyValueExpr); keyed {
+			name, value = field.Key.(*ast.Ident).Name, field.Value
+		}
+		switch name {
+		case "Methods":
+			method = check.mutatingMethod(value)
+		case "Path":
+			path, _ = constantString(check.pass, value)
+		}
+	}
+	if method == "" {
+		return "", false
+	}
+	return fmt.Sprintf("HTTP route %q", strings.TrimSpace(method+" "+path)), true
+}
+
+// mutatingMethod returns the first constant mutating method in a slice literal.
+func (check *checker) mutatingMethod(expression ast.Expr) string {
+	literal, ok := ast.Unparen(expression).(*ast.CompositeLit)
+	if !ok {
+		return ""
+	}
+	for _, element := range literal.Elts {
+		method, ok := constantString(check.pass, element)
+		if !ok {
+			continue
+		}
+		if _, mutating := mutatingMethods[method]; mutating {
+			return method
+		}
+	}
+	return ""
+}
+
+func routerRegistration(function *types.Func) bool {
+	if function.Name() != "Register" || receiverName(function) != "Builder" {
+		return false
+	}
+	return modulePackage(function.Pkg().Path(), routerModule)
 }
 
 func jsonrpcRegistration(function *types.Func) bool {
@@ -279,6 +354,27 @@ func (check *checker) recordCoverage(call *ast.CallExpr) {
 	}
 	for _, argument := range call.Args {
 		check.cover(argument)
+	}
+}
+
+// recordBuilderCoverage marks go-router builders assigned from router.New with
+// a routing router.WithMiddleware option.
+func (check *checker) recordBuilderCoverage(targets, values []ast.Expr) {
+	if len(targets) != len(values) {
+		return
+	}
+	for index, value := range values {
+		call, ok := ast.Unparen(value).(*ast.CallExpr)
+		if !ok {
+			continue
+		}
+		function, ok := calledFunction(check.pass, call.Fun)
+		if !ok || !packageFunction(function, routerModule, "New") {
+			continue
+		}
+		if check.routingOption(call.Args, routerModule) {
+			check.cover(targets[index])
+		}
 	}
 }
 

@@ -58,7 +58,7 @@ notes and other pending entries remain unchanged.
 - Add the advisory `resilience/idempotent-mutation` rule and the
   `idempotent_mutation_packages` policy field. In governed packages it reports
   go-jsonrpc registrations, and `POST`, `PUT`, `PATCH` or `DELETE` routes
-  registered through `net/http`, whose handler does not reach a
+  registered through `net/http` or go-router, whose handler does not reach a
   go-idempotency routing entry point, unless a reasoned
   `//analysis:idempotent` marker stands on its own line above the
   registration.

@@ -1252,7 +1252,7 @@ Package idempotentmutation reports retryable mutating handlers that are
 registered without routing through go-idempotency.
 
 Use New with governed package trees. In those packages, outside _test.go files,
-the analyzer inspects two registration forms:
+the analyzer inspects three registration forms:
 
   - go-jsonrpc Registry.Register calls. go-jsonrpc carries no read or write
     marker, so every registered method is presumed to mutate state unless
@@ -1261,9 +1261,11 @@ the analyzer inspects two registration forms:
   - net/http ServeMux.Handle and HandleFunc calls, and the package-level
     http.Handle and http.HandleFunc, whose constant pattern starts with the
     POST, PUT, PATCH or DELETE method.
+  - go-router Builder.Register calls whose Route composite literal lists one of
+    those methods as a constant in Methods.
 
-Patterns without a constant mutating method are not inspected, nor is a
-registration whose arguments come from one multi-value call.
+Patterns and routes without a constant mutating method are not inspected,
+nor is a registration whose arguments come from one multi-value call.
 
 A registration routes through go-idempotency only when its handler expression
 refers to a go-idempotency routing entry point: Middleware.Handler,
@@ -1275,10 +1277,12 @@ the expression names and the current package declares. Only that one hop is
 followed. Constants, error types, keys and other go-idempotency declarations
 are not routing. A go-jsonrpc registry is also covered when the package passes
 it to jsonrpc.NewDispatcher with a jsonrpc.WithMiddleware option that routes,
-and a mux or registry variable or field is covered when the package passes it
-directly to a routing entry point. Idempotency implemented behind an application
-interface, in another package, or without go-idempotency is not recognized and
-needs the marker or migration.
+a go-router builder is covered when it is assigned from router.New with a
+router.WithMiddleware option that routes, and a mux or registry variable or
+field is covered when the package passes it directly to a routing entry point.
+Idempotency implemented behind an application interface, in another package,
+in go-router groups, or without go-idempotency is not recognized and needs the
+marker or migration.
 
 The //analysis:idempotent marker must stand on its own line immediately above
 the registration; a trailing comment on another statement never applies to the
