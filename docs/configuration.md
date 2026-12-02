@@ -91,6 +91,9 @@ interface_provider_packages:
 idempotent_mutation_packages:
   - example.com/service/internal/adapter/jsonrpc/...
 
+outbox_relay_packages:
+  - example.com/service/internal/outboxrelay
+
 interface_names:
   - package: example.com/service/internal/ports/...
     required_suffix: Port
@@ -210,6 +213,10 @@ because go-jsonrpc registration carries no read or write signal and every
 governed registration is presumed to mutate until it routes through
 go-idempotency or carries a reasoned `//analysis:idempotent` marker.
 
+`outbox_relay_packages` names the exact packages or package trees that own
+direct broker publication for `messaging/outbox-only`. Other packages that
+publish through the known broker clients are reported; with no entries,
+every direct publish outside the broker and outbox modules is reported.
 `money/no-float-amount` has no configuration.
 
 `metric_label_types` names organization types known to carry unbounded values,

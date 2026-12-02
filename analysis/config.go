@@ -67,6 +67,9 @@ type Config struct {
 	// IdempotentMutationPackages selects exact packages or /... trees whose
 	// mutating handler registrations must route through go-idempotency.
 	IdempotentMutationPackages []string `yaml:"idempotent_mutation_packages,omitempty" json:"idempotent_mutation_packages,omitempty"`
+	// OutboxRelayPackages lists exact packages or /... trees that own direct broker
+	// publication for the transactional outbox.
+	OutboxRelayPackages []string `yaml:"outbox_relay_packages,omitempty" json:"outbox_relay_packages,omitempty"`
 	// InterfaceNames selects exported value-interface name affixes and exemptions.
 	InterfaceNames []InterfaceNamePolicy `yaml:"interface_names,omitempty" json:"interface_names,omitempty"`
 	// MetricLabelTypes identifies named high-cardinality label-value types.

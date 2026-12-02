@@ -41,6 +41,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/noprocesscontrol"
 	"github.com/faustbrian/go-analysis/analyzers/nostoredcontext"
 	"github.com/faustbrian/go-analysis/analyzers/nounsafe"
+	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
 	"github.com/faustbrian/go-analysis/internal/driver"
@@ -178,6 +179,7 @@ func analyzers() []*toolanalysis.Analyzer {
 		metriccardinality.LabelNameAnalyzer,
 		floatamount.Analyzer,
 		idempotentmutation.Analyzer,
+		outboxonly.Analyzer,
 	}
 }
 

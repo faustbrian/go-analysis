@@ -67,6 +67,7 @@ shipped rules live in `policy` and are exposed by `golib-analysis rules`.
 | Data races | race tests | Static lifecycle policies only | Keep representative race tests blocking |
 | Floating-point monetary values | `analysis` `money/no-float-amount` | Float-typed amount declarations and float-derived go-money inputs | No pinned tool models money; keep go-money and go-math as the only amount constructors |
 | Retry-safe mutating handlers | `analysis` `resilience/idempotent-mutation` | Governed go-jsonrpc, method-qualified `net/http` and go-router registrations that never reach a go-idempotency routing entry point | No pinned tool models idempotency keys; reasoned `//analysis:idempotent` markers record naturally idempotent operations |
+| Direct broker publication | `analysis` `messaging/outbox-only` | Known broker publish methods outside configured outbox relay packages | Do not also forbid the same publish methods under `api/forbidden-call` |
 
 The matrix is a minimum compatibility contract, not an allowlist of disabled
 tools. A repository MAY enable additional analyzers after checking their

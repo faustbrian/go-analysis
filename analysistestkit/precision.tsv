@@ -24,3 +24,4 @@ sensitivesink	analyzers/sensitivesink/testdata/src/consumer/semantic_near_misses
 transactionrollback	analyzers/transactionrollback/testdata/src/txconsumer/semantic_near_misses.go
 floatamount	analyzers/floatamount/testdata/src/billing/semantic_near_misses.go
 idempotentmutation	analyzers/idempotentmutation/testdata/src/rpc/semantic_near_misses.go
+outboxonly	analyzers/outboxonly/testdata/src/app/semantic_near_misses.go

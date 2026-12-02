@@ -35,6 +35,7 @@ func TestBuiltinRegistryOwnsEveryShippedRule(t *testing.T) {
 		"lifecycle/no-process-control",
 		"lifecycle/transaction-rollback",
 		"lifecycle/unbounded-goroutine-fanout",
+		"messaging/outbox-only",
 		"money/no-float-amount",
 		"observability/dynamic-label-name",
 		"observability/high-cardinality-label",

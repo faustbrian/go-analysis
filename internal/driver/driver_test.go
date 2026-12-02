@@ -333,6 +333,8 @@ func Routes(mux *http.ServeMux, handler http.HandlerFunc) { mux.HandleFunc("POST
 	config := writePolicy(t, root, `version: 1
 idempotent_mutation_packages:
   - example.com/fixture/web
+outbox_relay_packages:
+  - example.com/fixture/relay/...
 `)
 	result, err := driver.Run(context.Background(), driver.Options{
 		ConfigPath: config,
