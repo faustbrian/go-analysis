@@ -428,6 +428,58 @@ suppression until the rule has a typed configuration contract for them. Prefer
 a fixed worker pool; suppress only a reviewed launch whose external limiter is
 documented at that location.
 
+## `messaging/outbox-only`
+
+Owner: `platform-runtime`. Severity: `error`. Default status: `advisory`. No
+compiler, `go vet`, Staticcheck, golangci-lint, gosec, govulncheck, CodeQL or
+NilAway check knows which broker calls must go through a transactional outbox.
+`api/forbidden-call` could forbid individual publish symbols, but this rule
+owns the governed broker inventory and relay ownership, so do not configure the
+same publish methods under `forbidden_apis`.
+
+Events that leave a service must be written through go-transactional-outbox in
+the same database transaction as the state change. A direct publish can emit an
+event for a change that later rolls back, or lose the event for a change that
+commits.
+
+The rule reports every resolved reference to a known broker publish method:
+calls, method values, method expressions and methods promoted through
+embedding. The inventory, matched at any module major version, is:
+
+| Module | Methods |
+| --- | --- |
+| `github.com/faustbrian/go-kafka` | `Producer.Publish`, `Producer.PublishAsync`, `Producer.PublishBatch`, `Producer.PublishRecord`, `Transaction.Publish` |
+| `github.com/faustbrian/go-kafka/kafkaservice` | `Producer.Publish` |
+| `github.com/faustbrian/go-kafka/adapters/service` | `Producer.Publish` |
+| `github.com/faustbrian/go-rabbitmq-queues` | `Producer.Publish`, `Producer.PublishAsync`, `Producer.PublishBatch` |
+| `github.com/faustbrian/go-rabbitmq-streams` | `Producer.Publish`, `Producer.PublishAsync`, `Producer.PublishBatch` |
+| `github.com/rabbitmq/amqp091-go` | `Channel.Publish`, `Channel.PublishWithContext`, `Channel.PublishWithDeferredConfirm`, `Channel.PublishWithDeferredConfirmWithContext` |
+| `github.com/streadway/amqp` | `Channel.Publish` |
+| `github.com/twmb/franz-go/pkg/kgo` | `Client.Produce`, `Client.ProduceSync`, `Client.TryProduce` |
+
+Configure the relay packages that own publication under
+`outbox_relay_packages` as exact import paths or trailing `/...` trees.
+Packages inside the broker client modules and go-transactional-outbox, and
+`_test.go` files, are exempt. With no relay packages configured, every direct
+publish in other packages is reported.
+
+```go
+producer.Publish(ctx, message) // bad: event can disagree with the committed state
+
+_, err = tx.Exec(ctx, insertOrder, order.ID) // good: the state change and
+err = writer.Insert(ctx, tx, envelope)       // the outbox row share one pgx
+return tx.Commit(ctx)                        // transaction; a relay publishes
+```
+
+Calls through an application-declared interface, such as a `Publisher` port
+whose implementation wraps a producer, are not resolved to the concrete client
+and are not reported; the rule then reports the adapter that implements the
+port, unless it is a configured relay. The rule does not prove that outbox
+writes share the state change's transaction. To migrate, move the event into
+the outbox write of the same transaction and route the existing publisher code
+into a relay package. Suppress only a reviewed publication that is not tied to
+a database state change, such as a broker health probe.
+
 ## `money/no-float-amount`
 
 Owner: `platform-architecture`. Severity: `error`. Default status: `advisory`.

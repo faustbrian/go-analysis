@@ -23,6 +23,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/noprocesscontrol"
 	"github.com/faustbrian/go-analysis/analyzers/nostoredcontext"
 	"github.com/faustbrian/go-analysis/analyzers/nounsafe"
+	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
 )
@@ -266,6 +267,10 @@ func Builtin() (*Registry, error) {
 		},
 		{
 			Rule:  idempotentmutation.Rule,
+			Owner: "platform-runtime",
+		},
+		{
+			Rule:  outboxonly.Rule,
 			Owner: "platform-runtime",
 		},
 	})

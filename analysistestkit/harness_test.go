@@ -30,6 +30,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/noprocesscontrol"
 	"github.com/faustbrian/go-analysis/analyzers/nostoredcontext"
 	"github.com/faustbrian/go-analysis/analyzers/nounsafe"
+	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
 	"golang.org/x/tools/go/analysis"
@@ -233,6 +234,12 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 	if err != nil {
 		tb.Fatalf("idempotentmutation.New() error = %v", err)
 	}
+	outbox, err := outboxonly.New(outboxonly.Options{
+		RelayPackages: []string{"fuzzpkg/relay"},
+	})
+	if err != nil {
+		tb.Fatalf("outboxonly.New() error = %v", err)
+	}
 
 	return []*analysis.Analyzer{
 		backendErrors,
@@ -260,6 +267,7 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 		metricNames,
 		floatamount.Analyzer,
 		idempotency,
+		outbox,
 	}
 }
 
@@ -379,6 +387,7 @@ func TestEachAnalyzerAllocationBudget(t *testing.T) {
 		"cleanupownership":     8,
 		"floatamount":          16,
 		"idempotentmutation":   42,
+		"outboxonly":           4,
 		"constructorgoroutine": 7,
 		"forbiddenapi":         9,
 		"globalgoroutine":      6,

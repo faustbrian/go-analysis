@@ -62,15 +62,21 @@ notes and other pending entries remain unchanged.
   go-idempotency routing entry point, unless a reasoned
   `//analysis:idempotent` marker stands on its own line above the
   registration.
+- Add the advisory `messaging/outbox-only` rule and the
+  `outbox_relay_packages` policy field. It reports direct publish calls to
+  go-kafka (including its kafkaservice and adapters/service producers),
+  go-rabbitmq-queues, go-rabbitmq-streams, franz-go and AMQP clients outside
+  configured outbox relay packages.
 - Add the `money`, `resilience` and `messaging` rule categories.
 
 Migration: with `golib-analysis check`, the new rules are advisory and do not
 change the exit status. The raw multichecker and `go vet -vettool` mode do not
-apply advisory status: they now also run `money/no-float-amount`, and its
-findings make `go vet` exit non-zero like every other diagnostic in that
-mode. Repositories that run the vettool directly should fix or suppress the
-new findings before upgrading. See the [rule catalog](docs/rules.md) for
-migration guidance.
+apply advisory status: they now also run `money/no-float-amount` and
+`messaging/outbox-only` with no relay packages, and their findings make
+`go vet` exit non-zero like every other diagnostic in that mode. Repositories
+that run the vettool directly should fix or suppress the new findings, or
+configure relay packages through `golib-analysis check`, before upgrading. See
+the [rule catalog](docs/rules.md) for migration guidance.
 
 ### Documentation
 

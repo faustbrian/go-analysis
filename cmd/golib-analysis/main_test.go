@@ -226,6 +226,7 @@ func TestAnalyzersAreDeterministic(t *testing.T) {
 		"metriclabelname",
 		"floatamount",
 		"idempotentmutation",
+		"outboxonly",
 	}
 	if !reflect.DeepEqual(names, want) {
 		t.Fatalf("analyzer names = %#v, want %#v", names, want)
@@ -244,8 +245,8 @@ func TestRunUtilityPrintsRuleInventory(t *testing.T) {
 	if err := json.Unmarshal(output.Bytes(), &entries); err != nil {
 		t.Fatalf("inventory JSON error = %v", err)
 	}
-	if len(entries) != 25 {
-		t.Fatalf("len(entries) = %d, want 25", len(entries))
+	if len(entries) != 26 {
+		t.Fatalf("len(entries) = %d, want 26", len(entries))
 	}
 }
 
