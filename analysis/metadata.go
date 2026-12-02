@@ -38,6 +38,12 @@ const (
 	CategorySafety Category = "safety"
 	// CategoryObservability groups metric schema and cardinality policy.
 	CategoryObservability Category = "observability"
+	// CategoryMoney groups monetary value representation policy.
+	CategoryMoney Category = "money"
+	// CategoryResilience groups retry-safety and idempotency policy.
+	CategoryResilience Category = "resilience"
+	// CategoryMessaging groups event publication and delivery-ownership policy.
+	CategoryMessaging Category = "messaging"
 )
 
 // Severity determines how prominently a diagnostic is reported.
@@ -158,7 +164,8 @@ func (rule Rule) Validate() error {
 func validCategory(category Category) bool {
 	switch category {
 	case CategoryArchitecture, CategoryContext, CategoryHTTP, CategoryLifecycle,
-		CategorySecurity, CategoryAPI, CategorySafety, CategoryObservability:
+		CategorySecurity, CategoryAPI, CategorySafety, CategoryObservability,
+		CategoryMoney, CategoryResilience, CategoryMessaging:
 		return true
 	default:
 		return false

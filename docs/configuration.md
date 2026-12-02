@@ -201,6 +201,8 @@ allowlist.
 constraint-only interfaces remain accepted; consumer packages are not inferred
 from directory names.
 
+`money/no-float-amount` has no configuration.
+
 `metric_label_types` names organization types known to carry unbounded values,
 and `metric_label_sinks` identifies zero-based metric-label positions on exact
 functions or `Type.Method` symbols. A direct conversion such as

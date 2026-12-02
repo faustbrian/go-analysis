@@ -23,6 +23,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/blockingcontext"
 	"github.com/faustbrian/go-analysis/analyzers/cleanupownership"
 	"github.com/faustbrian/go-analysis/analyzers/constructorgoroutine"
+	"github.com/faustbrian/go-analysis/analyzers/floatamount"
 	"github.com/faustbrian/go-analysis/analyzers/forbiddenapi"
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
@@ -174,6 +175,7 @@ func analyzers() []*toolanalysis.Analyzer {
 		interfaceplacement.Analyzer,
 		metriccardinality.Analyzer,
 		metriccardinality.LabelNameAnalyzer,
+		floatamount.Analyzer,
 	}
 }
 

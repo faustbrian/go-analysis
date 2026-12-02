@@ -65,6 +65,7 @@ shipped rules live in `policy` and are exposed by `golib-analysis rules`.
 | Security query suites | gosec and CodeQL | Typed organization secret sinks and forbidden boundary APIs | Keep non-contradictory security queries enabled |
 | Broad nil-flow analysis | advisory NilAway | No reimplementation; optional report normalization only | Preserve NilAway output and advisory exit status |
 | Data races | race tests | Static lifecycle policies only | Keep representative race tests blocking |
+| Floating-point monetary values | `analysis` `money/no-float-amount` | Float-typed amount declarations and float-derived go-money inputs | No pinned tool models money; keep go-money and go-math as the only amount constructors |
 
 The matrix is a minimum compatibility contract, not an allowlist of disabled
 tools. A repository MAY enable additional analyzers after checking their

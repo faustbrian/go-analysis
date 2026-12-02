@@ -12,6 +12,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/blockingcontext"
 	"github.com/faustbrian/go-analysis/analyzers/cleanupownership"
 	"github.com/faustbrian/go-analysis/analyzers/constructorgoroutine"
+	"github.com/faustbrian/go-analysis/analyzers/floatamount"
 	"github.com/faustbrian/go-analysis/analyzers/forbiddenapi"
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
@@ -45,6 +46,7 @@ type Secret string
 type Service struct { ctx context.Context }
 type Client interface { Call() }
 type Tx struct{}
+type Invoice struct { Amount float64 }
 func (*Tx) Rollback() error { return nil }
 var mutex sync.Mutex
 var started = func() int { go func() {}(); return 1 }()
@@ -247,6 +249,7 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 		interfaces,
 		metricLabels,
 		metricNames,
+		floatamount.Analyzer,
 	}
 }
 
@@ -364,6 +367,7 @@ func TestEachAnalyzerAllocationBudget(t *testing.T) {
 		"backenderror":         1900,
 		"blockingcontext":      4,
 		"cleanupownership":     8,
+		"floatamount":          16,
 		"constructorgoroutine": 7,
 		"forbiddenapi":         9,
 		"globalgoroutine":      6,
