@@ -36,6 +36,7 @@ reviewed. No rule is promoted by severity alone.
 | `money/no-float-amount` | Advisory; package fixtures, mutation evidence and owned-corpus classification required for promotion |
 | `observability/dynamic-label-name` | Advisory; package fixtures and mutation evidence required for promotion |
 | `observability/high-cardinality-label` | Advisory; package fixtures and mutation evidence required for promotion |
+| `resilience/idempotent-mutation` | Advisory; package fixtures, mutation evidence and owned-corpus classification required for promotion |
 | `safety/no-mutable-global` | Advisory; package fixtures and mutation evidence required for promotion |
 | `security/no-unsafe` | Advisory; package fixtures and mutation evidence required for promotion |
 | `security/sensitive-sink` | Advisory; package fixtures and mutation evidence required for promotion |

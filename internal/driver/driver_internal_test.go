@@ -381,7 +381,8 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 		MutableGlobals: []shared.MutableGlobalPolicy{{
 			Package: "example.com/runtime/...",
 		}},
-		InterfaceProviderPackages: []string{"example.com/provider/..."},
+		InterfaceProviderPackages:  []string{"example.com/provider/..."},
+		IdempotentMutationPackages: []string{"example.com/rpc/..."},
 		InterfaceNames: []shared.InterfaceNamePolicy{{
 			Package: "example.com/ports/...", RequiredSuffix: "Port",
 		}},
@@ -417,7 +418,7 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("buildSpecs() error = %v", err)
 	}
-	if len(specs) != 24 || specs[16].status != shared.StatusBlocking ||
+	if len(specs) != 25 || specs[16].status != shared.StatusBlocking ||
 		specs[16].rule.Severity != shared.SeverityWarning {
 		t.Fatalf("buildSpecs() = %#v", specs)
 	}
@@ -463,6 +464,11 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 		InterfaceProviderPackages: []string{"bad/*"},
 	}); err == nil {
 		t.Fatal("buildSpecs() accepted invalid interface provider package")
+	}
+	if _, err := buildSpecs(&shared.Config{
+		IdempotentMutationPackages: []string{"bad/*"},
+	}); err == nil {
+		t.Fatal("buildSpecs() accepted invalid idempotent mutation package")
 	}
 	if _, err := buildSpecs(&shared.Config{
 		InterfaceNames: []shared.InterfaceNamePolicy{{Package: "bad/*", RequiredSuffix: "Port"}},

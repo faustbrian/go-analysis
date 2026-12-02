@@ -88,6 +88,9 @@ mutable_globals:
 interface_provider_packages:
   - example.com/service/internal/providers/...
 
+idempotent_mutation_packages:
+  - example.com/service/internal/adapter/jsonrpc/...
+
 interface_names:
   - package: example.com/service/internal/ports/...
     required_suffix: Port
@@ -200,6 +203,12 @@ allowlist.
 `/...` trees where exported runtime interfaces would invert ownership. Generic
 constraint-only interfaces remain accepted; consumer packages are not inferred
 from directory names.
+
+`idempotent_mutation_packages` opts exact packages or package trees into
+`resilience/idempotent-mutation`. The unconfigured analyzer is inactive,
+because go-jsonrpc registration carries no read or write signal and every
+governed registration is presumed to mutate until it routes through
+go-idempotency or carries a reasoned `//analysis:idempotent` marker.
 
 `money/no-float-amount` has no configuration.
 

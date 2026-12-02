@@ -55,6 +55,13 @@ notes and other pending entries remain unchanged.
   struct fields, parameters and named results whose names end in a monetary
   word, and float-derived values that reach go-money functions or methods.
   The rule needs no configuration.
+- Add the advisory `resilience/idempotent-mutation` rule and the
+  `idempotent_mutation_packages` policy field. In governed packages it reports
+  go-jsonrpc registrations, and `POST`, `PUT`, `PATCH` or `DELETE` routes
+  registered through `net/http`, whose handler does not reach a
+  go-idempotency routing entry point, unless a reasoned
+  `//analysis:idempotent` marker stands on its own line above the
+  registration.
 - Add the `money`, `resilience` and `messaging` rule categories.
 
 Migration: with `golib-analysis check`, the new rules are advisory and do not

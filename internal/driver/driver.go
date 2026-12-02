@@ -29,6 +29,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
 	"github.com/faustbrian/go-analysis/analyzers/httpclienttimeout"
+	"github.com/faustbrian/go-analysis/analyzers/idempotentmutation"
 	"github.com/faustbrian/go-analysis/analyzers/importboundary"
 	"github.com/faustbrian/go-analysis/analyzers/interfacenaming"
 	"github.com/faustbrian/go-analysis/analyzers/interfaceplacement"
@@ -624,6 +625,12 @@ func buildSpecs(config *shared.Config) ([]analyzerSpec, error) {
 	if err != nil {
 		return nil, fmt.Errorf("configure goroutine fan-out analyzer: %w", err)
 	}
+	idempotencyAnalyzer, err := idempotentmutation.New(idempotentmutation.Options{
+		Packages: config.IdempotentMutationPackages,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("configure idempotent mutation analyzer: %w", err)
+	}
 	specs := []analyzerSpec{
 		{analyzer: backendErrorAnalyzer, rule: backenderror.Rule},
 		{analyzer: blockingAnalyzer, rule: blockingcontext.Rule},
@@ -669,6 +676,7 @@ func buildSpecs(config *shared.Config) ([]analyzerSpec, error) {
 		{analyzer: metricNameAnalyzer, rule: metriccardinality.LabelNameRule},
 		{analyzer: fanoutAnalyzer, rule: goroutinefanout.Rule},
 		{analyzer: floatamount.Analyzer, rule: floatamount.Rule},
+		{analyzer: idempotencyAnalyzer, rule: idempotentmutation.Rule},
 	}
 	for index := range specs {
 		specs[index].status = specs[index].rule.DefaultStatus
