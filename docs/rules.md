@@ -562,9 +562,12 @@ In governed packages, outside `_test.go` files, the rule inspects:
 - `net/http` `ServeMux.Handle` and `ServeMux.HandleFunc` calls, and the
   package-level `http.Handle` and `http.HandleFunc`, whose constant pattern
   starts with `POST`, `PUT`, `PATCH` or `DELETE`.
+- go-router `Builder.Register` calls whose `router.Route` composite literal,
+  keyed or positional, lists one of those methods as a constant in `Methods`.
 
-Patterns without a constant mutating method carry no mutating signal and are
-not inspected. Other routers are not inspected. A registration whose
+Patterns and routes without a constant mutating method carry no mutating
+signal and are not inspected. Other routers, go-router `Mount`, and routes
+built outside the `Register` argument are not inspected. A registration whose
 arguments all come from one multi-value call, such as
 `registry.Register(methodPair())`, names no handler expression and is skipped.
 
@@ -572,8 +575,9 @@ A registration routes through go-idempotency only when its handler expression
 refers to a routing entry point: `Middleware.Handler` (HTTP),
 `Middleware.Call` (JSON-RPC), `Middleware.Handle` (queue), `Runner.Run`
 (command), `Processor.Handle` (webhook) or `Service.Begin`. The reference may
-be a call that wraps the handler, a method value passed as middleware, a call
-inside a function literal, or a call inside the body of a function, method or local handler
+be a call that wraps the handler, a method value passed as middleware (for
+example in a go-router `Route.Middleware` entry), a call inside a function
+literal, or a call inside the body of a function, method or local handler
 type's `ServeHTTP` that the expression names and the current package declares.
 Only that one hop is followed. Referring to go-idempotency constants, error
 types, keys or fingerprints is not routing: building an `idempotency.Key`
@@ -584,7 +588,9 @@ Registration targets are also covered as a whole when:
 
 - the package passes a go-jsonrpc registry to `jsonrpc.NewDispatcher` with a
   `jsonrpc.WithMiddleware` option whose middleware routes as above; other
-  dispatcher options never cover it; or
+  dispatcher options never cover it;
+- a go-router builder variable or field is assigned from `router.New` with a
+  `router.WithMiddleware` option that routes; or
 - the package passes a mux or registry variable or field directly to a
   routing entry point, such as wrapping the whole mux with
   `Middleware.Handler`.
@@ -605,8 +611,8 @@ return registry.Register("orders.get", getHandler(reader)) // good: reasoned opt
 ```
 
 A marker without a reason is reported. Idempotency implemented behind an
-application interface, in another package, more than one hop away, or
-without go-idempotency is not recognized;
+application interface, in another package, more than one hop away, in a
+go-router group's middleware, or without go-idempotency is not recognized;
 such registrations need migration or the marker. Registration through an
 application-declared registrar interface is not resolved and is not reported.
 To migrate, take the idempotency key from the request in the adapter and run

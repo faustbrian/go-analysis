@@ -12,7 +12,7 @@ func TestAnalyzer(t *testing.T) {
 	t.Parallel()
 
 	analyzer, err := idempotentmutation.New(idempotentmutation.Options{
-		Packages: []string{"rpc", "web", "wrapped", "dispatched", "rpctree/..."},
+		Packages: []string{"rpc", "web", "wrapped", "dispatched", "routes", "rpctree/..."},
 	})
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
@@ -25,6 +25,7 @@ func TestAnalyzer(t *testing.T) {
 		"web",
 		"wrapped",
 		"dispatched",
+		"routes",
 		"rpctree/child",
 		"outside",
 	)
