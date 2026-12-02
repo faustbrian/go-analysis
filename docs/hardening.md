@@ -33,6 +33,7 @@ reviewed. No rule is promoted by severity alone.
 | `lifecycle/no-process-control` | Advisory; package fixtures and mutation evidence required for promotion |
 | `lifecycle/unbounded-goroutine-fanout` | Advisory; package fixtures and mutation evidence required for promotion |
 | `lifecycle/transaction-rollback` | Advisory; package fixtures and mutation evidence required for promotion |
+| `money/no-float-amount` | Advisory; package fixtures, mutation evidence and owned-corpus classification required for promotion |
 | `observability/dynamic-label-name` | Advisory; package fixtures and mutation evidence required for promotion |
 | `observability/high-cardinality-label` | Advisory; package fixtures and mutation evidence required for promotion |
 | `safety/no-mutable-global` | Advisory; package fixtures and mutation evidence required for promotion |

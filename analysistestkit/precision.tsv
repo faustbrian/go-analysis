@@ -22,3 +22,4 @@ nostoredcontext	analyzers/nostoredcontext/testdata/src/contextstore/semantic_nea
 nounsafe	analyzers/nounsafe/testdata/src/unsafeuse/semantic_near_misses.go
 sensitivesink	analyzers/sensitivesink/testdata/src/consumer/semantic_near_misses.go
 transactionrollback	analyzers/transactionrollback/testdata/src/txconsumer/semantic_near_misses.go
+floatamount	analyzers/floatamount/testdata/src/billing/semantic_near_misses.go

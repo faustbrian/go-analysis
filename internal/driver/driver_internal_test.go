@@ -417,7 +417,7 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("buildSpecs() error = %v", err)
 	}
-	if len(specs) != 23 || specs[16].status != shared.StatusBlocking ||
+	if len(specs) != 24 || specs[16].status != shared.StatusBlocking ||
 		specs[16].rule.Severity != shared.SeverityWarning {
 		t.Fatalf("buildSpecs() = %#v", specs)
 	}

@@ -24,6 +24,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/blockingcontext"
 	"github.com/faustbrian/go-analysis/analyzers/cleanupownership"
 	"github.com/faustbrian/go-analysis/analyzers/constructorgoroutine"
+	"github.com/faustbrian/go-analysis/analyzers/floatamount"
 	"github.com/faustbrian/go-analysis/analyzers/forbiddenapi"
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
@@ -667,6 +668,7 @@ func buildSpecs(config *shared.Config) ([]analyzerSpec, error) {
 		{analyzer: metricAnalyzer, rule: metriccardinality.Rule},
 		{analyzer: metricNameAnalyzer, rule: metriccardinality.LabelNameRule},
 		{analyzer: fanoutAnalyzer, rule: goroutinefanout.Rule},
+		{analyzer: floatamount.Analyzer, rule: floatamount.Rule},
 	}
 	for index := range specs {
 		specs[index].status = specs[index].rule.DefaultStatus

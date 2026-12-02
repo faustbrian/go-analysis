@@ -428,6 +428,64 @@ suppression until the rule has a typed configuration contract for them. Prefer
 a fixed worker pool; suppress only a reviewed launch whose external limiter is
 documented at that location.
 
+## `money/no-float-amount`
+
+Owner: `platform-architecture`. Severity: `error`. Default status: `advisory`.
+No pinned tool reports binary floating point used for money. The rule is
+configuration-free.
+
+Binary floating point cannot represent most decimal amounts exactly, so
+float-based money silently rounds totals, taxes and conversions. go-money and
+go-math accept decimal text, decimals and integer minor units only; the
+remaining risk is a float converted at the boundary.
+
+The rule reports two semantic violations:
+
+- A call to a function or method of the go-money root package, at any module
+  major version, receives an argument derived from a `float32` or `float64`
+  value, including a named float type or a type parameter whose every term is
+  a float. Bounded SSA data flow follows conversions, arithmetic, call
+  arguments and receivers (such as `strconv.FormatFloat` or `fmt.Sprintf`
+  operands), phi nodes, interface boxing, tuple extraction and values stored
+  in local variables or variadic argument slices. It follows a call's
+  arguments and receiver only when the call result used is a string, a number
+  or a go-math value, so a `context.Context` built from a float timeout is not
+  traced, and it stops at the result of another go-money call, whose own
+  inputs are checked there; a float is reported once, at the first go-money
+  call it reaches. It does not follow comparisons, struct fields, maps,
+  globals or stores inside closures, and it stops after 256 values per call.
+  A float read from a field or global still counts once it is the loaded
+  value. The check runs in every package that refers to a go-money function
+  or method, including one that reaches go-money only through a domain type.
+- A struct field, function parameter or named result has a float type, or a
+  bounded pointer, slice or array of one, including a named collection type
+  such as `type Amounts []float64`, and the last word of its name is
+  `amount`, `price`, `fee`, `cost`, `total`, `subtotal`, `balance`, `charge`,
+  `refund`, `payment`, `payout` or `cents`, singular or plural. Words split
+  at camel-case and underscore boundaries. The float type is the trigger; the
+  name is only a narrow secondary signal, so `TaxRate`, `PriceRatio`,
+  `DiscountPercent` and `TotalWeight` are accepted.
+
+```go
+type Invoice struct {
+    Amount float64 // bad: decimal amount stored in binary floating point
+}
+amount, err := money.ParseAmount(strconv.FormatFloat(total, 'f', 2, 64)) // bad
+
+type Invoice struct {
+    Amount money.Money // good
+}
+amount, err := money.ParseAmount(request.AmountText) // good: decimal text
+```
+
+Code in `_test.go` files, local variables, unnamed parameters and results,
+maps, embedded fields, names
+whose last word is a currency code such as `PriceUSD`, integer amounts and
+floats that never reach go-money are not reported. To migrate, decode amounts
+as decimal strings or integer minor units at the edge and keep go-money values
+inward. Suppress only a reviewed external contract that is defined in floating
+point, such as a third-party API field, at its decoding boundary.
+
 ## `observability/high-cardinality-label`
 
 Owner: `platform-observability`. Severity: `warning`. Default status:

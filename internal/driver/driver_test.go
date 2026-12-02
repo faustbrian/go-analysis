@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -309,6 +310,45 @@ rules:
 		result.Report.Diagnostics[0].Rule != "api/interface-placement" {
 		t.Fatalf("Run() = blocking %t, diagnostics %#v",
 			result.Blocking, result.Report.Diagnostics)
+	}
+}
+
+func TestRunReportsDomainRules(t *testing.T) {
+	t.Parallel()
+
+	root := writeModule(t, map[string]string{
+		"billing/billing.go": "package billing\ntype Invoice struct { Amount float64 }\n",
+		"web/web.go": `package web
+import "net/http"
+func Routes(mux *http.ServeMux, handler http.HandlerFunc) {
+    mux.HandleFunc("POST /orders", handler)
+    mux.HandleFunc("GET /orders", handler)
+}
+`,
+		"other/other.go": `package other
+import "net/http"
+func Routes(mux *http.ServeMux, handler http.HandlerFunc) { mux.HandleFunc("POST /x", handler) }
+`,
+	})
+	config := writePolicy(t, root, `version: 1
+`)
+	result, err := driver.Run(context.Background(), driver.Options{
+		ConfigPath: config,
+		Patterns:   []string{"./..."},
+		Sequential: true,
+	})
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+	got := make([]string, 0, len(result.Report.Diagnostics))
+	for _, diagnostic := range result.Report.Diagnostics {
+		got = append(got, diagnostic.Rule+" "+diagnostic.Package)
+	}
+	want := []string{
+		"money/no-float-amount example.com/fixture/billing",
+	}
+	if result.Blocking || !reflect.DeepEqual(got, want) {
+		t.Fatalf("Run() = blocking %t, diagnostics %#v", result.Blocking, got)
 	}
 }
 

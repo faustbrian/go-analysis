@@ -49,6 +49,22 @@ notes and other pending entries remain unchanged.
 
 ## Unreleased
 
+### Added
+
+- Add the advisory `money/no-float-amount` rule. It reports float-typed
+  struct fields, parameters and named results whose names end in a monetary
+  word, and float-derived values that reach go-money functions or methods.
+  The rule needs no configuration.
+- Add the `money`, `resilience` and `messaging` rule categories.
+
+Migration: with `golib-analysis check`, the new rules are advisory and do not
+change the exit status. The raw multichecker and `go vet -vettool` mode do not
+apply advisory status: they now also run `money/no-float-amount`, and its
+findings make `go vet` exit non-zero like every other diagnostic in that
+mode. Repositories that run the vettool directly should fix or suppress the
+new findings before upgrading. See the [rule catalog](docs/rules.md) for
+migration guidance.
+
 ### Documentation
 
 - Clarify analyzer proof scope, borrowed registry metadata, cooperative

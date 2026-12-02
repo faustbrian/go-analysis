@@ -5,6 +5,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/blockingcontext"
 	"github.com/faustbrian/go-analysis/analyzers/cleanupownership"
 	"github.com/faustbrian/go-analysis/analyzers/constructorgoroutine"
+	"github.com/faustbrian/go-analysis/analyzers/floatamount"
 	"github.com/faustbrian/go-analysis/analyzers/forbiddenapi"
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
@@ -257,6 +258,10 @@ func Builtin() (*Registry, error) {
 					"analysis owns typed attacker-controlled label-name flows",
 				CompatibleConfig: "Keep promlinter enabled for Prometheus conventions.",
 			}},
+		},
+		{
+			Rule:  floatamount.Rule,
+			Owner: "platform-architecture",
 		},
 	})
 }
