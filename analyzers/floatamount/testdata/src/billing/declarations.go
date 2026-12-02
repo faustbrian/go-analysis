@@ -42,3 +42,11 @@ type Nested[T interface {
 }] struct {
 	Charges []T // want `money/no-float-amount: field Charges has floating-point type \[\]T`
 }
+
+// Later fields and names in one declaration are still checked after an
+// accepted one.
+type Order struct {
+	ID            string
+	Weight, Price float64 // want `money/no-float-amount: field Price has floating-point type float64`
+	Total         float64 // want `money/no-float-amount: field Total has floating-point type float64`
+}

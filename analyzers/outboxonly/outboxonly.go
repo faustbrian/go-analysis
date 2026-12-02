@@ -294,7 +294,7 @@ func publisherPackage(packagePath, module, subpackage string) bool {
 
 func cutLast(value, separator string) (string, string, bool) {
 	index := strings.LastIndex(value, separator)
-	if index < 0 {
+	if index == -1 {
 		return value, "", false
 	}
 	return value[:index], value[index+len(separator):], true

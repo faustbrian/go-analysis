@@ -3,6 +3,7 @@ package billing
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/faustbrian/go-math/integer"
 	gomoney "github.com/faustbrian/go-money/v3"
@@ -114,4 +115,31 @@ func ThroughLoop(count int, stringer fmt.Stringer) (gomoney.Amount, error) {
 // Values read through a caller-owned pointer are not followed into memory.
 func ThroughPointer(text *string) (gomoney.Amount, error) {
 	return gomoney.ParseAmount(*text)
+}
+
+func isLarge(value float64) bool { return value > 1000 }
+
+type box struct{ value float64 }
+
+func wrap(value float64) box { return box{value: value} }
+
+func (current box) label() string { return "fixed" }
+
+// Booleans and non-go-math named values computed from floats carry no
+// decimal amount, so their producing calls are not followed.
+func NonDecimalResults(value float64) (gomoney.Amount, error) {
+	if _, err := gomoney.ParseAmount(strconv.FormatBool(isLarge(value))); err != nil {
+		return gomoney.Amount{}, err
+	}
+	if _, err := gomoney.ParseAmount(wrap(value).label()); err != nil {
+		return gomoney.Amount{}, err
+	}
+	return gomoney.ParseAmount(strings.Join(parts(value), ""))
+}
+
+func parts(value float64) []string {
+	if value > 0 {
+		return []string{"1"}
+	}
+	return nil
 }

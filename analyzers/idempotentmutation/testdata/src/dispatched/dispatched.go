@@ -12,6 +12,7 @@ type Server struct {
 	protected   *jsonrpc.Registry
 	unprotected *jsonrpc.Registry
 	mapped      *jsonrpc.Registry
+	configured  *jsonrpc.Registry
 	middleware  *idempotencyrpc.Middleware
 }
 
@@ -20,6 +21,18 @@ type Server struct {
 func (server *Server) Build() (*jsonrpc.Dispatcher, *jsonrpc.Dispatcher) {
 	return jsonrpc.NewDispatcher(server.protected, jsonrpc.WithMaxBatchItems(10), jsonrpc.WithMiddleware(server.idempotent)),
 		jsonrpc.NewDispatcher(server.unprotected, jsonrpc.WithMiddleware(logging))
+}
+
+// Passing a registry with routing middleware to anything but NewDispatcher
+// does not cover it.
+func (server *Server) Configure() {
+	configure(server.configured, jsonrpc.WithMiddleware(server.idempotent))
+}
+
+func configure(*jsonrpc.Registry, ...jsonrpc.DispatcherOption) {}
+
+func (server *Server) RegisterConfigured(handler jsonrpc.Handler) error {
+	return server.configured.Register("orders.configured", handler) // want `resilience/idempotent-mutation: JSON-RPC method "orders.configured" is registered without go-idempotency`
 }
 
 // Only WithMiddleware options cover a registry, even when another option

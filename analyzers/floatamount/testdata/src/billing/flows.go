@@ -57,3 +57,9 @@ func ThroughCommaOkAssertion(value float64) (gomoney.Amount, error) {
 	}
 	return gomoney.ParseAmount(text) // want `money/no-float-amount: float64 value reaches go-money money.ParseAmount`
 }
+
+// Every go-money call in a block is checked, including one after an exact call.
+func ExactThenFloat(value float64) (gomoney.Amount, error) {
+	_, _ = gomoney.ParseAmount("1.00")
+	return gomoney.ParseAmount(strconv.FormatFloat(value, 'f', 2, 64)) // want `money/no-float-amount: float64 value reaches go-money money.ParseAmount`
+}

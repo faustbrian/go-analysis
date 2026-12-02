@@ -97,10 +97,9 @@ func runCommand(
 }
 
 func exitWithCommandError(output io.Writer, err error, exit func(int)) {
-	if _, writeErr := fmt.Fprintln(output, err); writeErr != nil {
-		exit(2)
-		return
-	}
+	// The command exits with status 2 whether or not the diagnostic write
+	// succeeds, so the write result does not select a different path.
+	_, _ = fmt.Fprintln(output, err)
 	exit(2)
 }
 

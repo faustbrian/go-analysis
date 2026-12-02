@@ -312,7 +312,10 @@ func (check *checker) mutatingMethod(expression ast.Expr) string {
 }
 
 func routerRegistration(function *types.Func) bool {
-	if function.Name() != "Register" || receiverName(function) != "Builder" {
+	if function.Name() != "Register" {
+		return false
+	}
+	if receiverName(function) != "Builder" {
 		return false
 	}
 	return modulePackage(function.Pkg().Path(), routerModule)
@@ -343,7 +346,8 @@ func (check *checker) recordCoverage(call *ast.CallExpr) {
 	if !ok {
 		return
 	}
-	if packageFunction(function, jsonrpcModule, "NewDispatcher") && len(call.Args) > 1 {
+	// NewDispatcher always has its registry argument; options follow it.
+	if packageFunction(function, jsonrpcModule, "NewDispatcher") {
 		if check.routingOption(call.Args[1:], jsonrpcModule) {
 			check.cover(call.Args[0])
 		}
@@ -530,10 +534,9 @@ func markersByLine(fset *token.FileSet, file *ast.File, code map[int]struct{}) m
 				continue
 			}
 			line := fset.Position(comment.Slash).Line
-			if _, shared := code[line]; shared {
-				continue
+			if _, shared := code[line]; !shared {
+				markers[line] = marker{reason: strings.TrimSpace(rest)}
 			}
-			markers[line] = marker{reason: strings.TrimSpace(rest)}
 		}
 	}
 	return markers

@@ -1,9 +1,13 @@
 package floatamount
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"go/types"
 	"testing"
 
+	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/ssa"
 )
 
@@ -29,6 +33,8 @@ func TestMoneyPackageMatchesEveryMajorVersionRoot(t *testing.T) {
 		"github.com/faustbrian/go-money":           true,
 		"github.com/faustbrian/go-money/v2":        true,
 		"github.com/faustbrian/go-money/v12":       true,
+		"github.com/faustbrian/go-money/v10":       true,
+		"github.com/faustbrian/go-money/v9":        true,
 		"github.com/faustbrian/go-money/v1":        false,
 		"github.com/faustbrian/go-money/v0":        false,
 		"github.com/faustbrian/go-money/v02":       false,
@@ -50,20 +56,21 @@ func TestMonetaryNameUsesLastWord(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]bool{
-		"Amount":          true,
-		"amounts":         true,
-		"unitPrice":       true,
-		"tax_total":       true,
-		"VATRefunds":      true,
-		"HTTPFee":         true,
-		"PriceCents":      true,
-		"TaxRate":         false,
-		"PriceUSD":        false,
-		"Totality":        false,
-		"_":               false,
-		"__":              false,
-		"amount_":         true,
-		"DiscountPercent": false,
+		"Amount":             true,
+		"amounts":            true,
+		"unitPrice":          true,
+		"tax_total":          true,
+		"VATRefunds":         true,
+		"HTTPFee":            true,
+		"PriceCents":         true,
+		"TaxRate":            false,
+		"PriceUSD":           false,
+		"Totality":           false,
+		"_":                  false,
+		"__":                 false,
+		"amount_":            true,
+		"shipping_unitPrice": true,
+		"DiscountPercent":    false,
 	}
 	for name, want := range cases {
 		if got := monetaryName(name); got != want {
@@ -93,5 +100,44 @@ func TestCalleeNameWithoutNamedReceiver(t *testing.T) {
 	signature := types.NewSignatureType(receiver, nil, nil, nil, nil, false)
 	if got := calleeName(types.NewFunc(0, nil, "Method", signature)); got != "Method" {
 		t.Fatalf("calleeName() = %q, want Method", got)
+	}
+}
+
+func TestRunChecksFilesAfterTestFiles(t *testing.T) {
+	t.Parallel()
+
+	fset := token.NewFileSet()
+	var files []*ast.File
+	for _, source := range []struct{ name, text string }{
+		{"a_test.go", "package sample\ntype fixture struct { Amount float64 }\n"},
+		{"b.go", "package sample\ntype Invoice struct { Amount float64 }\n"},
+	} {
+		file, err := parser.ParseFile(fset, source.name, source.text, 0)
+		if err != nil {
+			t.Fatalf("ParseFile(%s) error = %v", source.name, err)
+		}
+		files = append(files, file)
+	}
+	info := &types.Info{
+		Types: make(map[ast.Expr]types.TypeAndValue),
+		Defs:  make(map[*ast.Ident]types.Object),
+		Uses:  make(map[*ast.Ident]types.Object),
+	}
+	pkg, err := (&types.Config{}).Check("sample", fset, files, info)
+	if err != nil {
+		t.Fatalf("Check() error = %v", err)
+	}
+	var reported []string
+	pass := &analysis.Pass{
+		Fset: fset, Files: files, Pkg: pkg, TypesInfo: info,
+		Report: func(diagnostic analysis.Diagnostic) {
+			reported = append(reported, fset.Position(diagnostic.Pos).Filename)
+		},
+	}
+	if _, err := run(pass); err != nil {
+		t.Fatalf("run() error = %v", err)
+	}
+	if len(reported) != 1 || reported[0] != "b.go" {
+		t.Fatalf("reported = %v, want only b.go", reported)
 	}
 }

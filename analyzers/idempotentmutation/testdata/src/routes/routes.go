@@ -71,6 +71,16 @@ func (current *server) Fields(handler http.Handler, middleware *idempotencyhttp.
 		return err
 	}
 	other, extra := router.New(option), 1
+	// Builders later in a multi-value assignment are still recognized.
+	label, covered := "first", router.New(router.WithMiddleware(router.NamedMiddleware{Name: "idempotency", Middleware: middleware.Handler}))
+	plain, alsoCovered := http.StatusText(http.StatusOK), router.New(router.WithMiddleware(router.NamedMiddleware{Name: "idempotency", Middleware: middleware.Handler}))
+	_, _ = label, plain
+	if err := covered.Register(router.Route{"later", []string{http.MethodPost}, "/later", handler, nil}); err != nil {
+		return err
+	}
+	if err := alsoCovered.Register(router.Route{"after", []string{http.MethodPost}, "/after", handler, nil}); err != nil {
+		return err
+	}
 	_ = extra
 	if err := other.Register(router.Route{"dynamic", []string{method}, "/dynamic", handler, nil}); err != nil {
 		return err
