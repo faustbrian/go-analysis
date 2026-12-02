@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repository": "github.com/faustbrian/go-analysis",
+  "module": ".",
+  "package": "analyzers/forbiddenapi",
+  "gate": "mutation",
+  "input_digest": "sha256:fa7c565dde9e60848745e80c3ab31af6061afe6ab2c6d9ee8b0aa1253b6c7b64",
+  "verifier_digest": "sha256:390cf4085a0063fe5dcaa29ce942ea4cb8c7876347da90376b65dc8c5c811104",
+  "result": "passed",
+  "report_digest": "sha256:d132b45d3fc2bed64b98ac0eaab49705a1609ac9aff7562890bd3c5c7d4f2ac4",
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "arm64",
+    "GOOS": "darwin",
+    "GOVERSION": "go1.27.4",
+    "gremlins_binary_sha256": "sha256:538440ff7fb389137355e2031c7be74b651a172c85f4918a9e911b59243ea2cf"
+  },
+  "completed_at": "2026-12-02T13:23:16.179857Z"
+}

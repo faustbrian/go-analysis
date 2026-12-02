@@ -80,6 +80,23 @@ func RegisterAfterTrailingMarker(registry *jsonrpc.Registry, handler jsonrpc.Han
 	return registry.Register("orders.trailing", handler) // want `resilience/idempotent-mutation: JSON-RPC method "orders.trailing" is registered without go-idempotency`
 }
 
+// A trailing comment that shares a group with an own-line marker does not hide
+// that marker.
+func RegisterAfterGroupedMarker(registry *jsonrpc.Registry, handler jsonrpc.Handler) error {
+	_ = handler //analysis:idempotent trailing comment in the same group
+	//analysis:idempotent read-only lookup
+	return registry.Register("orders.grouped", handler)
+}
+
+// A local type that merely shares go-idempotency names is not routing.
+type Middleware struct{}
+
+func (Middleware) Handler(next jsonrpc.Handler) jsonrpc.Handler { return next }
+
+func RegisterLocalMiddleware(registry *jsonrpc.Registry, handler jsonrpc.Handler) error {
+	return registry.Register("orders.local", Middleware{}.Handler(handler)) // want `resilience/idempotent-mutation: JSON-RPC method "orders.local" is registered without go-idempotency`
+}
+
 // A function literal that references go-idempotency is accepted.
 func RegisterLiteral(registry *jsonrpc.Registry, middleware *idempotencyrpc.Middleware) error {
 	return registry.Register("orders.ship", func(ctx context.Context, params json.RawMessage) (any, error) {

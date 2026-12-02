@@ -361,12 +361,11 @@ func packageFunctions(pass *analysis.Pass) []*ssa.Function {
 			return strings.Compare(left.Path(), right.Path())
 		})
 		for _, imported := range ordered {
-			if _, done := created[imported]; done {
-				continue
+			if _, done := created[imported]; !done {
+				created[imported] = struct{}{}
+				program.CreatePackage(imported, nil, nil, true)
+				create(imported.Imports())
 			}
-			created[imported] = struct{}{}
-			program.CreatePackage(imported, nil, nil, true)
-			create(imported.Imports())
 		}
 	}
 	create(pass.Pkg.Imports())
@@ -521,11 +520,11 @@ func (trace *tracer) stored(address ssa.Value) types.Type {
 				return origin
 			}
 		case *ssa.Store:
-			if reference.Addr != address {
-				continue
-			}
-			if origin := trace.value(reference.Val); origin != nil {
-				return origin
+			// A store of the address itself elsewhere does not write it.
+			if reference.Addr == address {
+				if origin := trace.value(reference.Val); origin != nil {
+					return origin
+				}
 			}
 		}
 	}
