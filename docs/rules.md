@@ -543,6 +543,75 @@ only types whose ingress contract proves attacker control. Keep the rule
 advisory until the full corpus establishes that those type annotations are
 complete and precise.
 
+## `resilience/idempotent-mutation`
+
+Owner: `platform-runtime`. Severity: `error`. Default status: `advisory`. No
+pinned tool relates handler registration to idempotency keys.
+
+Callers retry mutating requests after timeouts. Without an idempotency key
+taken and checked through go-idempotency, a retry can apply the mutation twice.
+
+Configure the governed packages under `idempotent_mutation_packages` as exact
+import paths or trailing `/...` trees. The unconfigured analyzer is inactive.
+In governed packages, outside `_test.go` files, the rule inspects:
+
+- go-jsonrpc `Registry.Register` calls at any module major version. go-jsonrpc
+  registration carries no read or write marker, so every registered method
+  is presumed to mutate state until it is shown to route through
+  go-idempotency or is marked. `RegisterSystem` is not inspected.
+- `net/http` `ServeMux.Handle` and `ServeMux.HandleFunc` calls, and the
+  package-level `http.Handle` and `http.HandleFunc`, whose constant pattern
+  starts with `POST`, `PUT`, `PATCH` or `DELETE`.
+
+Patterns without a constant mutating method carry no mutating signal and are
+not inspected. Other routers are not inspected. A registration whose
+arguments all come from one multi-value call, such as
+`registry.Register(methodPair())`, names no handler expression and is skipped.
+
+A registration routes through go-idempotency only when its handler expression
+refers to a routing entry point: `Middleware.Handler` (HTTP),
+`Middleware.Call` (JSON-RPC), `Middleware.Handle` (queue), `Runner.Run`
+(command), `Processor.Handle` (webhook) or `Service.Begin`. The reference may
+be a call that wraps the handler, a method value passed as middleware, a call
+inside a function literal, or a call inside the body of a function, method or local handler
+type's `ServeHTTP` that the expression names and the current package declares.
+Only that one hop is followed. Referring to go-idempotency constants, error
+types, keys or fingerprints is not routing: building an `idempotency.Key`
+without beginning the operation, or mapping idempotency errors, does not make
+a retry safe.
+
+Registration targets are also covered as a whole when:
+
+- the package passes a go-jsonrpc registry to `jsonrpc.NewDispatcher` with a
+  `jsonrpc.WithMiddleware` option whose middleware routes as above; other
+  dispatcher options never cover it; or
+- the package passes a mux or registry variable or field directly to a
+  routing entry point, such as wrapping the whole mux with
+  `Middleware.Handler`.
+
+Mark a naturally idempotent operation, such as a read or a full replacement
+keyed by a client-chosen identifier, with a reasoned marker on its own line
+immediately above the registration. A trailing comment on the previous
+statement does not count, so it cannot silently mark the next registration:
+
+```go
+return registry.Register("orders.create", createHandler(service)) // bad: retry can create twice
+
+return registry.Register("orders.create", createHandler(middleware)) // good when
+// createHandler runs the mutation through middleware.Call
+
+//analysis:idempotent read-only lookup with no side effects
+return registry.Register("orders.get", getHandler(reader)) // good: reasoned opt-out
+```
+
+A marker without a reason is reported. Idempotency implemented behind an
+application interface, in another package, more than one hop away, or
+without go-idempotency is not recognized;
+such registrations need migration or the marker. Registration through an
+application-declared registrar interface is not resolved and is not reported.
+To migrate, take the idempotency key from the request in the adapter and run
+the mutation through the go-idempotency middleware, runner or `Service.Begin`.
+
 ## `safety/no-mutable-global`
 
 Owner: `platform-architecture`. This rule owns typed shared-state policy;

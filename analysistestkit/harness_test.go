@@ -17,6 +17,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
 	"github.com/faustbrian/go-analysis/analyzers/httpclienttimeout"
+	"github.com/faustbrian/go-analysis/analyzers/idempotentmutation"
 	"github.com/faustbrian/go-analysis/analyzers/importboundary"
 	"github.com/faustbrian/go-analysis/analyzers/interfacenaming"
 	"github.com/faustbrian/go-analysis/analyzers/interfaceplacement"
@@ -71,6 +72,7 @@ func Use(secret Secret) {
     _ = http.DefaultClient
     fmt.Printf("%v", secret)
     _ = unsafe.Pointer(nil)
+    http.HandleFunc("POST /orders", nil)
     panic("stop")
 }
 `
@@ -225,6 +227,13 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 		tb.Fatalf("goroutinefanout.New() error = %v", err)
 	}
 
+	idempotency, err := idempotentmutation.New(idempotentmutation.Options{
+		Packages: []string{"fuzzpkg"},
+	})
+	if err != nil {
+		tb.Fatalf("idempotentmutation.New() error = %v", err)
+	}
+
 	return []*analysis.Analyzer{
 		backendErrors,
 		blocking,
@@ -250,6 +259,7 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 		metricLabels,
 		metricNames,
 		floatamount.Analyzer,
+		idempotency,
 	}
 }
 
@@ -368,6 +378,7 @@ func TestEachAnalyzerAllocationBudget(t *testing.T) {
 		"blockingcontext":      4,
 		"cleanupownership":     8,
 		"floatamount":          16,
+		"idempotentmutation":   42,
 		"constructorgoroutine": 7,
 		"forbiddenapi":         9,
 		"globalgoroutine":      6,

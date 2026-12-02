@@ -331,6 +331,8 @@ func Routes(mux *http.ServeMux, handler http.HandlerFunc) { mux.HandleFunc("POST
 `,
 	})
 	config := writePolicy(t, root, `version: 1
+idempotent_mutation_packages:
+  - example.com/fixture/web
 `)
 	result, err := driver.Run(context.Background(), driver.Options{
 		ConfigPath: config,
@@ -346,6 +348,7 @@ func Routes(mux *http.ServeMux, handler http.HandlerFunc) { mux.HandleFunc("POST
 	}
 	want := []string{
 		"money/no-float-amount example.com/fixture/billing",
+		"resilience/idempotent-mutation example.com/fixture/web",
 	}
 	if result.Blocking || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Run() = blocking %t, diagnostics %#v", result.Blocking, got)

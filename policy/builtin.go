@@ -10,6 +10,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/globalgoroutine"
 	"github.com/faustbrian/go-analysis/analyzers/goroutinefanout"
 	"github.com/faustbrian/go-analysis/analyzers/httpclienttimeout"
+	"github.com/faustbrian/go-analysis/analyzers/idempotentmutation"
 	"github.com/faustbrian/go-analysis/analyzers/importboundary"
 	"github.com/faustbrian/go-analysis/analyzers/interfacenaming"
 	"github.com/faustbrian/go-analysis/analyzers/interfaceplacement"
@@ -262,6 +263,10 @@ func Builtin() (*Registry, error) {
 		{
 			Rule:  floatamount.Rule,
 			Owner: "platform-architecture",
+		},
+		{
+			Rule:  idempotentmutation.Rule,
+			Owner: "platform-runtime",
 		},
 	})
 }

@@ -64,6 +64,9 @@ type Config struct {
 	// InterfaceProviderPackages selects provider trees forbidden to declare exported
 	// value interfaces.
 	InterfaceProviderPackages []string `yaml:"interface_provider_packages,omitempty" json:"interface_provider_packages,omitempty"`
+	// IdempotentMutationPackages selects exact packages or /... trees whose
+	// mutating handler registrations must route through go-idempotency.
+	IdempotentMutationPackages []string `yaml:"idempotent_mutation_packages,omitempty" json:"idempotent_mutation_packages,omitempty"`
 	// InterfaceNames selects exported value-interface name affixes and exemptions.
 	InterfaceNames []InterfaceNamePolicy `yaml:"interface_names,omitempty" json:"interface_names,omitempty"`
 	// MetricLabelTypes identifies named high-cardinality label-value types.

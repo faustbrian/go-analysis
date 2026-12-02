@@ -38,6 +38,7 @@ func TestBuiltinRegistryOwnsEveryShippedRule(t *testing.T) {
 		"money/no-float-amount",
 		"observability/dynamic-label-name",
 		"observability/high-cardinality-label",
+		"resilience/idempotent-mutation",
 		"safety/no-mutable-global",
 		"security/no-unsafe",
 		"security/sensitive-sink",
