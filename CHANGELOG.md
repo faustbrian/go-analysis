@@ -4,6 +4,42 @@ All notable changes to this project are documented here. The project follows
 semantic versioning; compatibility decisions are described in
 [the compatibility policy](docs/compatibility.md).
 
+## 1.3.0 - 2026-12-02
+
+### Added
+
+- Add the advisory `money/no-float-amount` rule. It reports float-typed
+  struct fields, parameters and named results whose names end in a monetary
+  word, and float-derived values that reach go-money functions or methods.
+  The rule needs no configuration.
+- Add the advisory `resilience/idempotent-mutation` rule and the
+  `idempotent_mutation_packages` policy field. In governed packages it reports
+  go-jsonrpc registrations, and `POST`, `PUT`, `PATCH` or `DELETE` routes
+  registered through `net/http` or go-router, whose handler does not reach a
+  go-idempotency routing entry point, unless a reasoned
+  `//analysis:idempotent` marker stands on its own line above the
+  registration.
+- Add the advisory `messaging/outbox-only` rule and the
+  `outbox_relay_packages` policy field. It reports direct publish calls to
+  go-kafka (including its kafkaservice and adapters/service producers),
+  go-rabbitmq-queues, go-rabbitmq-streams, franz-go and AMQP clients outside
+  configured outbox relay packages.
+- Add the `money`, `resilience` and `messaging` rule categories.
+
+### Changed
+
+- Update `golang.org/x/tools` to v0.53.0 and `go.yaml.in/yaml/v3` to v3.0.6,
+  with `golang.org/x/mod` v0.43.0 and `golang.org/x/sync` v0.25.0.
+
+Migration: with `golib-analysis check`, the new rules are advisory and do not
+change the exit status. The raw multichecker and `go vet -vettool` mode do not
+apply advisory status: they now also run `money/no-float-amount` and
+`messaging/outbox-only` with no relay packages, and their findings make
+`go vet` exit non-zero like every other diagnostic in that mode. Repositories
+that run the vettool directly should fix or suppress the new findings, or
+configure relay packages through `golib-analysis check`, before upgrading. See
+the [rule catalog](docs/rules.md) for migration guidance.
+
 ## 1.2.4 - 2026-10-22
 
 ### Changed
@@ -48,35 +84,6 @@ notes and other pending entries remain unchanged.
   [70b8c0c5f7](https://github.com/faustbrian/go-analysis/commit/70b8c0c5f7d663be361833ddb5ea6588a969ee7c).
 
 ## Unreleased
-
-### Added
-
-- Add the advisory `money/no-float-amount` rule. It reports float-typed
-  struct fields, parameters and named results whose names end in a monetary
-  word, and float-derived values that reach go-money functions or methods.
-  The rule needs no configuration.
-- Add the advisory `resilience/idempotent-mutation` rule and the
-  `idempotent_mutation_packages` policy field. In governed packages it reports
-  go-jsonrpc registrations, and `POST`, `PUT`, `PATCH` or `DELETE` routes
-  registered through `net/http` or go-router, whose handler does not reach a
-  go-idempotency routing entry point, unless a reasoned
-  `//analysis:idempotent` marker stands on its own line above the
-  registration.
-- Add the advisory `messaging/outbox-only` rule and the
-  `outbox_relay_packages` policy field. It reports direct publish calls to
-  go-kafka (including its kafkaservice and adapters/service producers),
-  go-rabbitmq-queues, go-rabbitmq-streams, franz-go and AMQP clients outside
-  configured outbox relay packages.
-- Add the `money`, `resilience` and `messaging` rule categories.
-
-Migration: with `golib-analysis check`, the new rules are advisory and do not
-change the exit status. The raw multichecker and `go vet -vettool` mode do not
-apply advisory status: they now also run `money/no-float-amount` and
-`messaging/outbox-only` with no relay packages, and their findings make
-`go vet` exit non-zero like every other diagnostic in that mode. Repositories
-that run the vettool directly should fix or suppress the new findings, or
-configure relay packages through `golib-analysis check`, before upgrading. See
-the [rule catalog](docs/rules.md) for migration guidance.
 
 ### Documentation
 
