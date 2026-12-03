@@ -381,9 +381,11 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 		MutableGlobals: []shared.MutableGlobalPolicy{{
 			Package: "example.com/runtime/...",
 		}},
-		InterfaceProviderPackages:  []string{"example.com/provider/..."},
-		IdempotentMutationPackages: []string{"example.com/rpc/..."},
-		OutboxRelayPackages:        []string{"example.com/relay"},
+		InterfaceProviderPackages:      []string{"example.com/provider/..."},
+		IdempotentMutationPackages:     []string{"example.com/rpc/..."},
+		OutboxRelayPackages:            []string{"example.com/relay"},
+		TypedIdentifierPackages:        []string{"example.com/domain/..."},
+		TypedIdentifierAllowedPackages: []string{"example.com/domain/wire"},
 		InterfaceNames: []shared.InterfaceNamePolicy{{
 			Package: "example.com/ports/...", RequiredSuffix: "Port",
 		}},
@@ -419,7 +421,7 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("buildSpecs() error = %v", err)
 	}
-	if len(specs) != 26 || specs[16].status != shared.StatusBlocking ||
+	if len(specs) != 27 || specs[16].status != shared.StatusBlocking ||
 		specs[16].rule.Severity != shared.SeverityWarning {
 		t.Fatalf("buildSpecs() = %#v", specs)
 	}
@@ -475,6 +477,11 @@ func TestBuildSpecsAppliesConfiguration(t *testing.T) {
 		OutboxRelayPackages: []string{"bad/*"},
 	}); err == nil {
 		t.Fatal("buildSpecs() accepted invalid outbox relay package")
+	}
+	if _, err := buildSpecs(&shared.Config{
+		TypedIdentifierPackages: []string{"bad/*"},
+	}); err == nil {
+		t.Fatal("buildSpecs() accepted invalid typed identifier package")
 	}
 	if _, err := buildSpecs(&shared.Config{
 		InterfaceNames: []shared.InterfaceNamePolicy{{Package: "bad/*", RequiredSuffix: "Port"}},

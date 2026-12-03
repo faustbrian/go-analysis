@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repository": "github.com/faustbrian/go-analysis",
+  "module": ".",
+  "package": "internal/driver",
+  "gate": "mutation",
+  "input_digest": "sha256:01d60ee7a6052ebd390b9e4c09a8a3c5bb5b62b62ac6d20d9f363c2a90684e46",
+  "verifier_digest": "sha256:390cf4085a0063fe5dcaa29ce942ea4cb8c7876347da90376b65dc8c5c811104",
+  "result": "passed",
+  "report_digest": "sha256:28a8eef071f1e21c75a1a3ae2ffd2bb6943022a6305b6375ec8c80ca85ada221",
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "arm64",
+    "GOOS": "darwin",
+    "GOVERSION": "go1.27.4",
+    "gremlins_binary_sha256": "sha256:538440ff7fb389137355e2031c7be74b651a172c85f4918a9e911b59243ea2cf"
+  },
+  "completed_at": "2026-12-03T03:03:09.504259Z"
+}

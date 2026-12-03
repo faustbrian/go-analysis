@@ -174,6 +174,10 @@ idempotent_mutation_packages:
   - github.com/acme/service/internal/rpc/...
 outbox_relay_packages:
   - github.com/acme/service/internal/relay
+typed_identifier_packages:
+  - github.com/acme/service/internal/domain/...
+typed_identifier_allowed_packages:
+  - github.com/acme/service/internal/domain/wire
 interface_names:
   - package: github.com/acme/service/internal/ports/...
     required_prefix: Order
@@ -283,6 +287,10 @@ rules:
 		config.IdempotentMutationPackages[0] != "github.com/acme/service/internal/rpc/..." ||
 		len(config.OutboxRelayPackages) != 1 ||
 		config.OutboxRelayPackages[0] != "github.com/acme/service/internal/relay" ||
+		len(config.TypedIdentifierPackages) != 1 ||
+		config.TypedIdentifierPackages[0] != "github.com/acme/service/internal/domain/..." ||
+		len(config.TypedIdentifierAllowedPackages) != 1 ||
+		config.TypedIdentifierAllowedPackages[0] != "github.com/acme/service/internal/domain/wire" ||
 		len(config.InterfaceNames) != 1 ||
 		config.InterfaceNames[0].RequiredPrefix != "Order" ||
 		config.InterfaceNames[0].RequiredSuffix != "Port" ||

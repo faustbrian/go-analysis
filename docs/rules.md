@@ -201,6 +201,87 @@ Embedded, aliased, and context-compatible field types are checked. Pass
 context per operation unless the type has an explicit reviewed ownership
 contract.
 
+## `domain/typed-identifier`
+
+Owner: `platform-architecture`. Severity: `warning`. Default status:
+`advisory`. No pinned tool relates identifier names to their declared types.
+
+A named type gives Go the guarantee of a distinct wrapper type: with
+`type ShipmentID string` and `type OrderID string`, passing a shipment ID
+where an order ID is expected is a compile error. A bare `string` or `int64`
+identifier compiles anywhere, so a swapped ID becomes a data bug.
+
+Configure the governed domain packages under `typed_identifier_packages` as
+exact import paths or trailing `/...` trees. The unconfigured analyzer is
+inactive. `typed_identifier_allowed_packages` exempts exact packages or trees
+inside them, such as wire DTO or generated packages; an allowed entry outside
+every governed package is rejected, and an allowed `/...` tree must sit under
+a governed `/...` tree. In governed packages, outside `_test.go`
+files, the rule inspects the exported API:
+
+- parameters and named results of exported functions, of exported methods of
+  exported types (including generic types), and of exported methods of
+  exported interfaces; and
+- exported fields of exported struct types, including fields of anonymous
+  structs nested directly in them under an exported field.
+
+A declaration is reported when the last camel-case or underscore word of its
+name is `id`, `uuid` or `key` in any letter case, such as `ID`,
+`shipmentID`, `OrderUuid`, `IdempotencyKey` or `tracking_id`, and its type is
+`string`, `int`, `int64`, `uint64`, `[]byte`, a `UUID` type declared by a
+`uuid` package (such as `github.com/google/uuid`, `github.com/gofrs/uuid/v5`
+or `github.com/satori/go.uuid`), one pointer to one of those, or an alias of
+one. An upper-case run is one word, so `HTTPKey` ends in `Key`; an
+upper-case final word that ends in `ID` or `KEY` after at least three
+letters, such as `CustomerVATID`, `SKUID` or `ORDERUUID`, also matches, while
+`PAID` and `VOID` do not. A key whose preceding word is `access`, `aes`,
+`api`, `client`, `encryption`, `hmac`, `jwt`, `master`, `private`, `public`,
+`secret`, `session`, `signing` or `ssh`, such as `APIKey` or `SigningKey`, is
+a credential, not an identifier, and is not reported.
+
+```go
+type Shipment struct {
+    ID      string // bad
+    OrderID int64  // bad
+}
+func Cancel(ctx context.Context, shipmentID string) error // bad
+
+type ShipmentID string
+type Shipment struct {
+    ID      ShipmentID // good
+    OrderID OrderID    // good
+}
+func Cancel(ctx context.Context, shipmentID ShipmentID) error // good
+```
+
+Named types, including a pointer to one or an alias of one, type parameters,
+`int32`, `uint` and other integer kinds, arrays such as `[16]byte`, slices of
+identifiers such as `IDs []string`, maps, unexported declarations, embedded
+fields, unnamed and blank parameters, function literals and declared function
+types such as `type Handler func(id string)` are not reported. Struct tags do
+not exempt a field: domain types that also serialize, such as a `json`-tagged
+entity, keep their identifiers typed. A DTO belongs in an allowed package or
+under a marker.
+
+Mark a reviewed wire declaration, such as an external SDK callback or a
+vendor payload kept in the domain package, with a reasoned marker on its own
+line immediately above the field, parameter, function, interface method or
+type declaration. A marker above a type exempts every field under it, and a
+marker above a function exempts its parameters and results. A trailing
+comment on another line never applies to the next declaration:
+
+```go
+//analysis:untyped-identifier carrier webhook payload keeps the carrier's raw identifiers
+type CarrierEvent struct {
+    EventID string // good: reasoned opt-out
+}
+```
+
+A marker without a reason is reported at the marker and exempts nothing. To
+migrate, declare one named type per identifier in the domain package, convert
+at the adapter that decodes or stores the raw value, and keep the named type
+inward.
+
 ## `http/no-default-client`
 
 Owner: `platform-runtime`. golangci-lint `noctx` remains authoritative for

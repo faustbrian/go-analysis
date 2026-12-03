@@ -26,6 +26,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
+	"github.com/faustbrian/go-analysis/analyzers/typedidentifier"
 )
 
 // Builtin validates the shipped advisory rule inventory on each call. Exported
@@ -272,6 +273,10 @@ func Builtin() (*Registry, error) {
 		{
 			Rule:  outboxonly.Rule,
 			Owner: "platform-runtime",
+		},
+		{
+			Rule:  typedidentifier.Rule,
+			Owner: "platform-architecture",
 		},
 	})
 }

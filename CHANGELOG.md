@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The project follows
 semantic versioning; compatibility decisions are described in
 [the compatibility policy](docs/compatibility.md).
 
+## Unreleased
+
+### Added
+
+- Add the advisory `domain/typed-identifier` rule and the
+  `typed_identifier_packages` and `typed_identifier_allowed_packages` policy
+  fields. In governed domain packages it reports exported struct fields,
+  function and method parameters and named results whose names end in `ID`,
+  `Id`, `UUID` or `Key` and whose type is a bare `string`, `int`, `int64`,
+  `uint64`, `[]byte` or `uuid.UUID`, or one pointer to one, unless a reasoned
+  `//analysis:untyped-identifier` marker stands on its own line above the
+  declaration.
+- Add the `domain` rule category.
+
+Migration: with `golib-analysis check`, the new rule is advisory and does not
+change the exit status. The raw multichecker and `go vet -vettool` mode run
+the rule with no domain packages configured, so it reports nothing there.
+
 ## 1.3.0 - 2026-12-02
 
 ### Added

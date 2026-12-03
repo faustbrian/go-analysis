@@ -317,7 +317,9 @@ func TestRunReportsDomainRules(t *testing.T) {
 	t.Parallel()
 
 	root := writeModule(t, map[string]string{
-		"billing/billing.go": "package billing\ntype Invoice struct { Amount float64 }\n",
+		"billing/billing.go":  "package billing\ntype Invoice struct { Amount float64 }\n",
+		"domain/domain.go":    "package domain\ntype Shipment struct { ShipmentID string }\n",
+		"domain/wire/wire.go": "package wire\ntype Shipment struct { ShipmentID string }\n",
 		"web/web.go": `package web
 import "net/http"
 func Routes(mux *http.ServeMux, handler http.HandlerFunc) {
@@ -335,6 +337,10 @@ idempotent_mutation_packages:
   - example.com/fixture/web
 outbox_relay_packages:
   - example.com/fixture/relay/...
+typed_identifier_packages:
+  - example.com/fixture/domain/...
+typed_identifier_allowed_packages:
+  - example.com/fixture/domain/wire
 `)
 	result, err := driver.Run(context.Background(), driver.Options{
 		ConfigPath: config,
@@ -351,6 +357,7 @@ outbox_relay_packages:
 	want := []string{
 		"money/no-float-amount example.com/fixture/billing",
 		"resilience/idempotent-mutation example.com/fixture/web",
+		"domain/typed-identifier example.com/fixture/domain",
 	}
 	if result.Blocking || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Run() = blocking %t, diagnostics %#v", result.Blocking, got)

@@ -33,6 +33,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
+	"github.com/faustbrian/go-analysis/analyzers/typedidentifier"
 	"golang.org/x/tools/go/analysis"
 )
 
@@ -49,6 +50,7 @@ type Service struct { ctx context.Context }
 type Client interface { Call() }
 type Tx struct{}
 type Invoice struct { Amount float64 }
+type Shipment struct { ShipmentID string }
 func (*Tx) Rollback() error { return nil }
 var mutex sync.Mutex
 var started = func() int { go func() {}(); return 1 }()
@@ -240,6 +242,12 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 	if err != nil {
 		tb.Fatalf("outboxonly.New() error = %v", err)
 	}
+	identifiers, err := typedidentifier.New(typedidentifier.Options{
+		Packages: []string{"fuzzpkg"},
+	})
+	if err != nil {
+		tb.Fatalf("typedidentifier.New() error = %v", err)
+	}
 
 	return []*analysis.Analyzer{
 		backendErrors,
@@ -268,6 +276,7 @@ func configuredAnalyzers(tb testing.TB) []*analysis.Analyzer {
 		floatamount.Analyzer,
 		idempotency,
 		outbox,
+		identifiers,
 	}
 }
 
@@ -388,6 +397,7 @@ func TestEachAnalyzerAllocationBudget(t *testing.T) {
 		"floatamount":          16,
 		"idempotentmutation":   42,
 		"outboxonly":           4,
+		"typedidentifier":      12,
 		"constructorgoroutine": 7,
 		"forbiddenapi":         9,
 		"globalgoroutine":      6,

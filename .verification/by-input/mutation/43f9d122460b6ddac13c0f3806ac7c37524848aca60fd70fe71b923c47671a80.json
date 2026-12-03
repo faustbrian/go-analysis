@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repository": "github.com/faustbrian/go-analysis",
+  "module": ".",
+  "package": "analyzers/cleanupownership",
+  "gate": "mutation",
+  "input_digest": "sha256:43f9d122460b6ddac13c0f3806ac7c37524848aca60fd70fe71b923c47671a80",
+  "verifier_digest": "sha256:390cf4085a0063fe5dcaa29ce942ea4cb8c7876347da90376b65dc8c5c811104",
+  "result": "passed",
+  "report_digest": "sha256:b54eece56a849805a90a3a4a9c5d8a2bd134ac6d211e4b7b5d1ca19a2986aba5",
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "arm64",
+    "GOOS": "darwin",
+    "GOVERSION": "go1.27.4",
+    "gremlins_binary_sha256": "sha256:538440ff7fb389137355e2031c7be74b651a172c85f4918a9e911b59243ea2cf"
+  },
+  "completed_at": "2026-12-03T01:19:27.158453Z"
+}

@@ -88,6 +88,7 @@ func TestRuleValidateAcceptsAllEnumValues(t *testing.T) {
 		shared.CategoryMoney,
 		shared.CategoryResilience,
 		shared.CategoryMessaging,
+		shared.CategoryDomain,
 	}
 	severities := []shared.Severity{
 		shared.SeverityInfo,

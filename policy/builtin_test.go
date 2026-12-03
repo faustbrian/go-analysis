@@ -25,6 +25,7 @@ func TestBuiltinRegistryOwnsEveryShippedRule(t *testing.T) {
 		"context/blocking-api-context",
 		"context/no-background",
 		"context/no-stored-context",
+		"domain/typed-identifier",
 		"http/client-timeout",
 		"http/no-default-client",
 		"lifecycle/cleanup-ownership",

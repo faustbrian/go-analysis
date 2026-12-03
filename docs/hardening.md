@@ -23,6 +23,7 @@ reviewed. No rule is promoted by severity alone.
 | `context/blocking-api-context` | Advisory; package fixtures and mutation evidence required for promotion |
 | `context/no-background` | Advisory; package fixtures and mutation evidence required for promotion |
 | `context/no-stored-context` | Advisory; package fixtures and mutation evidence required for promotion |
+| `domain/typed-identifier` | Advisory; package fixtures, mutation evidence and owned-corpus classification required for promotion |
 | `http/client-timeout` | Advisory; package fixtures and mutation evidence required for promotion |
 | `http/no-default-client` | Advisory; package fixtures and mutation evidence required for promotion |
 | `lifecycle/cleanup-ownership` | Advisory; package fixtures and mutation evidence required for promotion |
