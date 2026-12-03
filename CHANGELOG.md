@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The project follows
 semantic versioning; compatibility decisions are described in
 [the compatibility policy](docs/compatibility.md).
 
-## Unreleased
+## 1.4.0 - 2026-12-03
 
 ### Added
 
@@ -21,6 +21,7 @@ semantic versioning; compatibility decisions are described in
 Migration: with `golib-analysis check`, the new rule is advisory and does not
 change the exit status. The raw multichecker and `go vet -vettool` mode run
 the rule with no domain packages configured, so it reports nothing there.
+See the [rule catalog](docs/rules.md) for migration guidance.
 
 ## 1.3.0 - 2026-12-02
 

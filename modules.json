@@ -541,7 +541,7 @@
           "release": "not-started"
         }
       },
-      "version": "1.3.0",
+      "version": "1.4.0",
       "tag_prefix": "v",
       "owned_dependencies": [],
       "reverse_owned_dependencies": [],
