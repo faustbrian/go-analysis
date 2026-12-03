@@ -82,3 +82,13 @@ type (
 		AfterHiddenID string // want `domain/typed-identifier: field AfterHiddenID has bare type string`
 	}
 )
+
+// An upper-case final word ends in ID or KEY after at least three letters.
+type Codes struct {
+	CustomerVATID string // want `domain/typed-identifier: field CustomerVATID has bare type string`
+	APIID         string // want `domain/typed-identifier: field APIID has bare type string`
+	SKUID         int64  // want `domain/typed-identifier: field SKUID has bare type int64`
+	ORDERUUID     string // want `domain/typed-identifier: field ORDERUUID has bare type string`
+	SKUKEY        string // want `domain/typed-identifier: field SKUKEY has bare type string`
+	CardKey       string // want `domain/typed-identifier: field CardKey has bare type string`
+}

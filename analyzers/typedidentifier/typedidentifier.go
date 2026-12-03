@@ -7,8 +7,10 @@
 // exported types, and exported methods of exported interfaces; and exported
 // fields of exported struct types, including fields of anonymous structs nested
 // directly in them. A declaration is reported when the last camel-case or
-// underscore word of its name is id, uuid or key, in any letter case, other
-// than a credential key such as APIKey or SigningKey, and its type is string, int, int64, uint64, []byte, a UUID type of a uuid package,
+// underscore word of its name is id, uuid or key, in any letter case, or an
+// upper-case final word ends in ID or KEY after at least three letters, such
+// as CustomerVATID, other than a credential key such as APIKey or SigningKey,
+// and its type is string, int, int64, uint64, []byte, a UUID type of a uuid package,
 // one pointer to any of those, or an alias of one. A named type such as
 // type ShipmentID string is the remedy and is never reported.
 //
@@ -98,7 +100,7 @@ func New(options Options) (*analysis.Analyzer, error) {
 		return nil, err
 	}
 	for index, pattern := range allowed {
-		if !governs(governed, pattern.prefix) {
+		if !containedBy(governed, pattern) {
 			return nil, fmt.Errorf(
 				"typed identifier allowed package %q is outside every typed identifier package",
 				options.AllowedPackages[index],
@@ -212,12 +214,16 @@ func (check checker) typeSpec(typeSpec *ast.TypeSpec) {
 func (check checker) structFields(structType *ast.StructType, marked bool) {
 	for _, field := range structType.Fields.List {
 		fieldMarked := marked || check.marked(field.Pos())
+		exported := false
 		for _, name := range field.Names {
 			if name.IsExported() {
+				exported = true
 				check.declaration(name, field.Type, "field", fieldMarked)
 			}
 		}
-		if nested, ok := field.Type.(*ast.StructType); ok {
+		// An anonymous struct is part of the exported API only through an
+		// exported field.
+		if nested, ok := field.Type.(*ast.StructType); ok && exported {
 			check.structFields(nested, fieldMarked)
 		}
 	}
@@ -267,13 +273,14 @@ func (check checker) declaration(name *ast.Ident, expression ast.Expr, kind stri
 // credentialQualifiers precede Key in names of secrets, such as APIKey or
 // SigningKey, which are credentials rather than identifiers.
 var credentialQualifiers = []string{
-	"access", "api", "encryption", "hmac", "private", "public", "secret", "signing",
+	"access", "aes", "api", "client", "encryption", "hmac", "jwt", "master",
+	"private", "public", "secret", "session", "signing", "ssh",
 }
 
 // identifierName reports whether the last camel-case or underscore word of the
 // name is id, uuid or key, in any letter case, and a key is not a credential.
 func identifierName(name string) bool {
-	head, last := splitLastWord(name)
+	head, last := splitUpperSuffix(splitLastWord(name))
 	if strings.EqualFold(last, "id") || strings.EqualFold(last, "uuid") {
 		return true
 	}
@@ -287,6 +294,19 @@ func identifierName(name string) bool {
 		}
 	}
 	return true
+}
+
+// splitUpperSuffix splits a trailing ID or KEY off an upper-case final word
+// with at least three letters before it, so CustomerVATID ends in ID and
+// SKUKEY in KEY while PAID and VOID stay whole words. A final word with a
+// lower-case letter never ends in upper case, so only upper-case runs split.
+func splitUpperSuffix(head, last string) (string, string) {
+	for _, suffix := range [...]string{"ID", "KEY"} {
+		if cut, found := strings.CutSuffix(last, suffix); found && len(cut) >= 3 {
+			return head + cut, suffix
+		}
+	}
+	return head, last
 }
 
 // splitLastWord splits off the final camel-case or underscore word without
@@ -395,6 +415,17 @@ func codeLines(fset *token.FileSet, file *ast.File) map[int]struct{} {
 		return true
 	})
 	return lines
+}
+
+// containedBy reports whether a governed pattern covers every package the
+// allowed pattern names; an allowed tree needs a governing tree.
+func containedBy(governed []packagePattern, allowed packagePattern) bool {
+	for _, pattern := range governed {
+		if pattern.matches(allowed.prefix) && (pattern.tree || !allowed.tree) {
+			return true
+		}
+	}
+	return false
 }
 
 func governs(packages []packagePattern, packagePath string) bool {

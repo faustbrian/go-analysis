@@ -215,14 +215,15 @@ Configure the governed domain packages under `typed_identifier_packages` as
 exact import paths or trailing `/...` trees. The unconfigured analyzer is
 inactive. `typed_identifier_allowed_packages` exempts exact packages or trees
 inside them, such as wire DTO or generated packages; an allowed entry outside
-every governed package is rejected. In governed packages, outside `_test.go`
+every governed package is rejected, and an allowed `/...` tree must sit under
+a governed `/...` tree. In governed packages, outside `_test.go`
 files, the rule inspects the exported API:
 
 - parameters and named results of exported functions, of exported methods of
   exported types (including generic types), and of exported methods of
   exported interfaces; and
 - exported fields of exported struct types, including fields of anonymous
-  structs nested directly in them.
+  structs nested directly in them under an exported field.
 
 A declaration is reported when the last camel-case or underscore word of its
 name is `id`, `uuid` or `key` in any letter case, such as `ID`,
@@ -230,10 +231,13 @@ name is `id`, `uuid` or `key` in any letter case, such as `ID`,
 `string`, `int`, `int64`, `uint64`, `[]byte`, a `UUID` type declared by a
 `uuid` package (such as `github.com/google/uuid`, `github.com/gofrs/uuid/v5`
 or `github.com/satori/go.uuid`), one pointer to one of those, or an alias of
-one. An upper-case run is one word, so `HTTPKey` ends in `Key`. A key whose
-preceding word is `api`, `access`, `secret`, `private`, `public`, `signing`,
-`encryption` or `hmac`, such as `APIKey` or `SigningKey`, is a credential,
-not an identifier, and is not reported.
+one. An upper-case run is one word, so `HTTPKey` ends in `Key`; an
+upper-case final word that ends in `ID` or `KEY` after at least three
+letters, such as `CustomerVATID`, `SKUID` or `ORDERUUID`, also matches, while
+`PAID` and `VOID` do not. A key whose preceding word is `access`, `aes`,
+`api`, `client`, `encryption`, `hmac`, `jwt`, `master`, `private`, `public`,
+`secret`, `session`, `signing` or `ssh`, such as `APIKey` or `SigningKey`, is
+a credential, not an identifier, and is not reported.
 
 ```go
 type Shipment struct {

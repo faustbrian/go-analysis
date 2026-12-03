@@ -228,7 +228,8 @@ every direct publish outside the broker and outbox modules is reported.
 `domain/typed-identifier`; the unconfigured analyzer is inactive.
 `typed_identifier_allowed_packages` exempts exact packages or trees inside
 them, such as wire DTO or generated packages. Each list rejects overlapping
-entries, and an allowed entry outside every governed package is rejected.
+entries, and an allowed entry outside every governed package is rejected; an
+allowed `/...` tree must sit under a governed `/...` tree.
 
 `money/no-float-amount` has no configuration.
 

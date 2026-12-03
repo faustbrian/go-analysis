@@ -101,3 +101,21 @@ type (
 		Note string
 	}
 )
+
+// Short upper-case words that merely end in ID or KEY, credential keys and
+// anonymous structs under unexported fields are not identifiers.
+type Words struct {
+	PAID       string
+	VOID       string
+	UUID2      string
+	APIKEY     string
+	SSHKey     []byte
+	SessionKey string
+	AESKey     []byte
+	JWTKey     []byte
+	MasterKey  []byte
+	ClientKey  string
+	meta       struct {
+		OrderID string
+	}
+}

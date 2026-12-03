@@ -2410,11 +2410,12 @@ parameters and named results of exported functions, exported methods of exported
 types, and exported methods of exported interfaces; and exported fields of
 exported struct types, including fields of anonymous structs nested directly
 in them. A declaration is reported when the last camel-case or underscore word
-of its name is id, uuid or key, in any letter case, other than a credential
-key such as APIKey or SigningKey, and its type is string, int, int64, uint64,
-[]byte, a UUID type of a uuid package, one pointer to any of those, or an alias
-of one. A named type such as type ShipmentID string is the remedy and is never
-reported.
+of its name is id, uuid or key, in any letter case, or an upper-case final word
+ends in ID or KEY after at least three letters, such as CustomerVATID, other
+than a credential key such as APIKey or SigningKey, and its type is string,
+int, int64, uint64, []byte, a UUID type of a uuid package, one pointer to any
+of those, or an alias of one. A named type such as type ShipmentID string is the
+remedy and is never reported.
 
 A reasoned //analysis:untyped-identifier marker on its own line immediately
 above the field, parameter, function or type declaration exempts the

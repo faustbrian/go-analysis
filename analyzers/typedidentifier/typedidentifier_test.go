@@ -35,6 +35,9 @@ func TestUnconfiguredAnalyzerIsInactive(t *testing.T) {
 	t.Parallel()
 
 	results := analysistest.Run(&recordingT{}, analysistest.TestData(), typedidentifier.Analyzer, "domain")
+	if len(results) == 0 {
+		t.Fatal("analysistest.Run() returned no results")
+	}
 	for _, result := range results {
 		if len(result.Diagnostics) != 0 {
 			t.Fatalf("%s diagnostics = %d, want 0 without configuration",
@@ -100,6 +103,13 @@ func TestNewRejectsInvalidPackages(t *testing.T) {
 				AllowedPackages: []string{"example.com/domain/wire"},
 			},
 			`typed identifier allowed package "example.com/domain/wire" is outside every typed identifier package`,
+		},
+		"allowed tree under exact package": {
+			typedidentifier.Options{
+				Packages:        []string{"example.com/domain"},
+				AllowedPackages: []string{"example.com/domain/..."},
+			},
+			`typed identifier allowed package "example.com/domain/..." is outside`,
 		},
 		"allowed without packages": {
 			typedidentifier.Options{AllowedPackages: []string{"example.com/domain/wire/..."}},
