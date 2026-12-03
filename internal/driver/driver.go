@@ -45,6 +45,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
+	"github.com/faustbrian/go-analysis/analyzers/typedidentifier"
 	"github.com/faustbrian/go-analysis/internal/version"
 	"github.com/faustbrian/go-analysis/policy"
 	toolanalysis "golang.org/x/tools/go/analysis"
@@ -638,6 +639,13 @@ func buildSpecs(config *shared.Config) ([]analyzerSpec, error) {
 	if err != nil {
 		return nil, fmt.Errorf("configure outbox-only analyzer: %w", err)
 	}
+	typedIdentifierAnalyzer, err := typedidentifier.New(typedidentifier.Options{
+		Packages:        config.TypedIdentifierPackages,
+		AllowedPackages: config.TypedIdentifierAllowedPackages,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("configure typed identifier analyzer: %w", err)
+	}
 	specs := []analyzerSpec{
 		{analyzer: backendErrorAnalyzer, rule: backenderror.Rule},
 		{analyzer: blockingAnalyzer, rule: blockingcontext.Rule},
@@ -685,6 +693,7 @@ func buildSpecs(config *shared.Config) ([]analyzerSpec, error) {
 		{analyzer: floatamount.Analyzer, rule: floatamount.Rule},
 		{analyzer: idempotencyAnalyzer, rule: idempotentmutation.Rule},
 		{analyzer: outboxAnalyzer, rule: outboxonly.Rule},
+		{analyzer: typedIdentifierAnalyzer, rule: typedidentifier.Rule},
 	}
 	for index := range specs {
 		specs[index].status = specs[index].rule.DefaultStatus

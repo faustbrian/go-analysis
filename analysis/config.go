@@ -70,6 +70,12 @@ type Config struct {
 	// OutboxRelayPackages lists exact packages or /... trees that own direct broker
 	// publication for the transactional outbox.
 	OutboxRelayPackages []string `yaml:"outbox_relay_packages,omitempty" json:"outbox_relay_packages,omitempty"`
+	// TypedIdentifierPackages selects exact packages or /... trees of domain
+	// packages whose exported identifiers must use named types.
+	TypedIdentifierPackages []string `yaml:"typed_identifier_packages,omitempty" json:"typed_identifier_packages,omitempty"`
+	// TypedIdentifierAllowedPackages exempts exact packages or /... trees inside
+	// TypedIdentifierPackages, such as wire DTO or generated packages.
+	TypedIdentifierAllowedPackages []string `yaml:"typed_identifier_allowed_packages,omitempty" json:"typed_identifier_allowed_packages,omitempty"`
 	// InterfaceNames selects exported value-interface name affixes and exemptions.
 	InterfaceNames []InterfaceNamePolicy `yaml:"interface_names,omitempty" json:"interface_names,omitempty"`
 	// MetricLabelTypes identifies named high-cardinality label-value types.

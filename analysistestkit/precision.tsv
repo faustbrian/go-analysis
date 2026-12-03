@@ -25,3 +25,4 @@ transactionrollback	analyzers/transactionrollback/testdata/src/txconsumer/semant
 floatamount	analyzers/floatamount/testdata/src/billing/semantic_near_misses.go
 idempotentmutation	analyzers/idempotentmutation/testdata/src/rpc/semantic_near_misses.go
 outboxonly	analyzers/outboxonly/testdata/src/app/semantic_near_misses.go
+typedidentifier	analyzers/typedidentifier/testdata/src/domain/semantic_near_misses.go

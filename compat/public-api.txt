@@ -122,6 +122,8 @@ const (
 	CategoryResilience Category = "resilience"
 	// CategoryMessaging groups event publication and delivery-ownership policy.
 	CategoryMessaging Category = "messaging"
+	// CategoryDomain groups domain-model type-safety policy.
+	CategoryDomain Category = "domain"
 )
 type Config struct {
 	// Version selects schema version 1; the zero configuration is invalid.
@@ -171,6 +173,12 @@ type Config struct {
 	// OutboxRelayPackages lists exact packages or /... trees that own direct broker
 	// publication for the transactional outbox.
 	OutboxRelayPackages []string `yaml:"outbox_relay_packages,omitempty" json:"outbox_relay_packages,omitempty"`
+	// TypedIdentifierPackages selects exact packages or /... trees of domain
+	// packages whose exported identifiers must use named types.
+	TypedIdentifierPackages []string `yaml:"typed_identifier_packages,omitempty" json:"typed_identifier_packages,omitempty"`
+	// TypedIdentifierAllowedPackages exempts exact packages or /... trees inside
+	// TypedIdentifierPackages, such as wire DTO or generated packages.
+	TypedIdentifierAllowedPackages []string `yaml:"typed_identifier_allowed_packages,omitempty" json:"typed_identifier_allowed_packages,omitempty"`
 	// InterfaceNames selects exported value-interface name affixes and exemptions.
 	InterfaceNames []InterfaceNamePolicy `yaml:"interface_names,omitempty" json:"interface_names,omitempty"`
 	// MetricLabelTypes identifies named high-cardinality label-value types.
@@ -2387,6 +2395,86 @@ type Transaction struct {
 }
     Transaction identifies one transaction constructor and its rollback
     contract.
+
+
+## github.com/faustbrian/go-analysis/analyzers/typedidentifier
+
+package typedidentifier // import "github.com/faustbrian/go-analysis/analyzers/typedidentifier"
+
+Package typedidentifier reports domain identifiers declared with a bare
+primitive type instead of a named identifier type.
+
+Use New with the governed domain package trees. In those packages, outside
+_test.go files and allowed packages, the analyzer inspects the exported API:
+parameters and named results of exported functions, exported methods of exported
+types, and exported methods of exported interfaces; and exported fields of
+exported struct types, including fields of anonymous structs nested directly
+in them. A declaration is reported when the last camel-case or underscore word
+of its name is id, uuid or key, in any letter case, other than a credential
+key such as APIKey or SigningKey, and its type is string, int, int64, uint64,
+[]byte, a UUID type of a uuid package, one pointer to any of those, or an alias
+of one. A named type such as type ShipmentID string is the remedy and is never
+reported.
+
+A reasoned //analysis:untyped-identifier marker on its own line immediately
+above the field, parameter, function or type declaration exempts the
+declarations under it. A marker without a reason is reported and exempts
+nothing.
+
+Analyzer descriptors and Rule metadata are exported mutable records. Configure
+before execution and do not mutate descriptors or shared metadata concurrently.
+Checks use supplied syntax/types; package loading and policy enforcement belong
+to the caller or driver, not this package.
+
+VARIABLES
+
+var Analyzer, _ = New(Options{})
+    Analyzer is inactive until domain packages are explicitly configured.
+
+var Rule = shared.Rule{
+	ID:            ruleID,
+	Category:      shared.CategoryDomain,
+	Severity:      shared.SeverityWarning,
+	DefaultStatus: shared.StatusAdvisory,
+	Rationale: "Identifiers declared as bare strings or integers are interchangeable, " +
+		"so a swapped shipment and order ID compiles and becomes a data bug.",
+	Remediation: "Declare a named identifier type such as type ShipmentID string, or mark a " +
+		"reviewed wire declaration with //analysis:untyped-identifier and a reason.",
+	IntroducedVersion: "1.4.0",
+	Configuration: shared.ConfigurationSchema{Properties: map[string]shared.ConfigurationProperty{
+		"typed_identifier_packages": {
+			Type:        shared.ConfigurationArray,
+			Description: "Exact packages or trailing /... trees of governed domain packages.",
+		},
+		"typed_identifier_allowed_packages": {
+			Type:        shared.ConfigurationArray,
+			Description: "Exact packages or trailing /... trees inside the domain packages that are not inspected.",
+		},
+	}},
+}
+    Rule is the stable metadata for typed domain identifier policy.
+
+
+FUNCTIONS
+
+func New(options Options) (*analysis.Analyzer, error)
+    New validates package patterns and constructs an analyzer. Every allowed
+    package must lie inside a governed package. Configuration collections are
+    copied into the analyzer; pass syntax/type data is borrowed for each run.
+    No caller collection is mutated.
+
+
+TYPES
+
+type Options struct {
+	// Packages lists exact import paths or trailing /... package trees whose
+	// exported API is governed; nil leaves the analyzer inactive.
+	Packages []string
+	// AllowedPackages lists exact import paths or trailing /... trees inside
+	// Packages, such as wire DTO or generated packages, that are not inspected.
+	AllowedPackages []string
+}
+    Options configures the governed domain packages and their exempt subsets.
 
 
 ## github.com/faustbrian/go-analysis/policy

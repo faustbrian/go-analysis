@@ -94,6 +94,12 @@ idempotent_mutation_packages:
 outbox_relay_packages:
   - example.com/service/internal/outboxrelay
 
+typed_identifier_packages:
+  - example.com/service/internal/domain/...
+
+typed_identifier_allowed_packages:
+  - example.com/service/internal/domain/wire
+
 interface_names:
   - package: example.com/service/internal/ports/...
     required_suffix: Port
@@ -217,6 +223,13 @@ go-idempotency or carries a reasoned `//analysis:idempotent` marker.
 direct broker publication for `messaging/outbox-only`. Other packages that
 publish through the known broker clients are reported; with no entries,
 every direct publish outside the broker and outbox modules is reported.
+
+`typed_identifier_packages` opts exact domain packages or package trees into
+`domain/typed-identifier`; the unconfigured analyzer is inactive.
+`typed_identifier_allowed_packages` exempts exact packages or trees inside
+them, such as wire DTO or generated packages. Each list rejects overlapping
+entries, and an allowed entry outside every governed package is rejected.
+
 `money/no-float-amount` has no configuration.
 
 `metric_label_types` names organization types known to carry unbounded values,

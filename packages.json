@@ -340,6 +340,18 @@
     },
     {
       "module_directory": ".",
+      "directory": "analyzers/typedidentifier",
+      "name": "typedidentifier",
+      "import_path": "github.com/faustbrian/go-analysis/analyzers/typedidentifier",
+      "kind": "public",
+      "production": true,
+      "executable": true,
+      "coverage_required": true,
+      "build_required": true,
+      "build_tags": []
+    },
+    {
+      "module_directory": ".",
       "directory": "cmd/golib-analysis",
       "name": "main",
       "import_path": "github.com/faustbrian/go-analysis/cmd/golib-analysis",

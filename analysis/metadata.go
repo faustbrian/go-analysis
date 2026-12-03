@@ -44,6 +44,8 @@ const (
 	CategoryResilience Category = "resilience"
 	// CategoryMessaging groups event publication and delivery-ownership policy.
 	CategoryMessaging Category = "messaging"
+	// CategoryDomain groups domain-model type-safety policy.
+	CategoryDomain Category = "domain"
 )
 
 // Severity determines how prominently a diagnostic is reported.
@@ -165,7 +167,7 @@ func validCategory(category Category) bool {
 	switch category {
 	case CategoryArchitecture, CategoryContext, CategoryHTTP, CategoryLifecycle,
 		CategorySecurity, CategoryAPI, CategorySafety, CategoryObservability,
-		CategoryMoney, CategoryResilience, CategoryMessaging:
+		CategoryMoney, CategoryResilience, CategoryMessaging, CategoryDomain:
 		return true
 	default:
 		return false

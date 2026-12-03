@@ -44,6 +44,7 @@ import (
 	"github.com/faustbrian/go-analysis/analyzers/outboxonly"
 	"github.com/faustbrian/go-analysis/analyzers/sensitivesink"
 	"github.com/faustbrian/go-analysis/analyzers/transactionrollback"
+	"github.com/faustbrian/go-analysis/analyzers/typedidentifier"
 	"github.com/faustbrian/go-analysis/internal/driver"
 	"github.com/faustbrian/go-analysis/internal/version"
 	"github.com/faustbrian/go-analysis/policy"
@@ -179,6 +180,7 @@ func analyzers() []*toolanalysis.Analyzer {
 		floatamount.Analyzer,
 		idempotentmutation.Analyzer,
 		outboxonly.Analyzer,
+		typedidentifier.Analyzer,
 	}
 }
 
