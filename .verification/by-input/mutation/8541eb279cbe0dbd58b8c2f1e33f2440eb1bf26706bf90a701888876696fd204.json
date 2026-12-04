@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repository": "github.com/faustbrian/go-analysis",
+  "module": ".",
+  "package": "analyzers/floatamount",
+  "gate": "mutation",
+  "input_digest": "sha256:8541eb279cbe0dbd58b8c2f1e33f2440eb1bf26706bf90a701888876696fd204",
+  "verifier_digest": "sha256:390cf4085a0063fe5dcaa29ce942ea4cb8c7876347da90376b65dc8c5c811104",
+  "result": "passed",
+  "report_digest": "sha256:df337e046b293d6f5ef769e9298319d94a424ed6e412c3633f058042162213c6",
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOARCH": "arm64",
+    "GOOS": "darwin",
+    "GOVERSION": "go1.27.4",
+    "gremlins_binary_sha256": "sha256:538440ff7fb389137355e2031c7be74b651a172c85f4918a9e911b59243ea2cf"
+  },
+  "completed_at": "2026-12-04T08:12:34.445592Z"
+}

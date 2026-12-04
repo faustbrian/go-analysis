@@ -20,6 +20,13 @@ linters:
     - sqlclosecheck
     - staticcheck
     - unused
+  exclusions:
+    rules:
+      # v1.5.0 deprecates every package in favor of Glippy; the module's own
+      # packages keep importing each other until the repository is archived.
+      - linters:
+          - staticcheck
+        text: "SA1019: github.com/faustbrian/go-analysis/[a-z/-]+ is deprecated"
 
 issues:
   max-issues-per-linter: 0

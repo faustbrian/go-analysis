@@ -7,6 +7,11 @@
 // transaction isolation or cleanup through arbitrary wrappers. The analyzer owns
 // no transaction and runs no target code. Returned descriptors and exported Rule
 // metadata must not be mutated concurrently with execution.
+//
+// Deprecated: go-analysis is replaced by Glippy and will be archived; it
+// receives no further fixes, including security fixes. Glippy v1.1.0 and
+// later run this analyzer unchanged as a policy rule with the same rule ID;
+// see https://github.com/faustbrian/glippy.
 package transactionrollback
 
 import (

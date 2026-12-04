@@ -10,6 +10,11 @@
 // before execution and do not mutate descriptors or shared metadata concurrently.
 // Checks use supplied syntax/types; package loading and policy enforcement belong
 // to the caller or driver, not this package.
+//
+// Deprecated: go-analysis is replaced by Glippy and will be archived; it
+// receives no further fixes, including security fixes. Glippy v1.1.0 and
+// later run this analyzer unchanged as a policy rule with the same rule ID;
+// see https://github.com/faustbrian/glippy.
 package httpclienttimeout
 
 import (

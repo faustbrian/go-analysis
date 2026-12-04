@@ -9,6 +9,10 @@
 // is retained. Omitting source/snippet fields is not arbitrary-text redaction:
 // configured attribution, diagnostic messages and underlying errors remain data
 // the caller must govern. Parser byte limits are not a process-memory budget.
+//
+// Deprecated: go-analysis is replaced by Glippy and will be archived; it
+// receives no further fixes, including security fixes. Use the policy rules
+// in Glippy v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
 package analysis
 
 import (

@@ -487,7 +487,7 @@
           "github.com/faustbrian/go-analysis/cmd/golib-analysis": "Install the governed analyzer command for repository checks and reports.",
           "github.com/faustbrian/go-analysis/policy": "Inspect the stable built-in rule registry and governance metadata."
         },
-        "lifecycle_status": "active",
+        "lifecycle_status": "deprecated",
         "maturity": "stable",
         "construction_styles": [
           "load",
@@ -524,7 +524,7 @@
         "documentation": {
           "readme": "README.md",
           "api": "docs/reference.md",
-          "adoption": "docs/rollout.md",
+          "adoption": "DEPRECATION.md",
           "security": "docs/security.md",
           "compatibility": "docs/compatibility.md",
           "performance": "docs/corpus.md",
@@ -541,7 +541,7 @@
           "release": "not-started"
         }
       },
-      "version": "1.4.0",
+      "version": "1.5.0",
       "tag_prefix": "v",
       "owned_dependencies": [],
       "reverse_owned_dependencies": [],

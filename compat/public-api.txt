@@ -14,6 +14,10 @@ is retained. Omitting source/snippet fields is not arbitrary-text redaction:
 configured attribution, diagnostic messages and underlying errors remain data
 the caller must govern. Parser byte limits are not a process-memory budget.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived; it receives
+no further fixes, including security fixes. Use the policy rules in Glippy
+v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
+
 FUNCTIONS
 
 func ApplyPolicyExceptions(
@@ -664,6 +668,10 @@ fixtures model aliases, closures, embedding, generics and interfaces without
 claiming a complete language or false-positive oracle. No regeneration or
 modeled go:generate execution is required or authorized by these headers.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived; it receives
+no further fixes, including security fixes. Use the policy rules in Glippy
+v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
+
 ## github.com/faustbrian/go-analysis/analyzers/backenderror
 
 package backenderror // import "github.com/faustbrian/go-analysis/analyzers/backenderror"
@@ -681,6 +689,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -779,6 +792,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -844,6 +862,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -914,6 +937,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1001,6 +1029,11 @@ Do not mutate descriptors or shared metadata concurrently. Checks use supplied
 syntax/types; package loading and policy enforcement belong to the caller or
 driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = &analysis.Analyzer{
@@ -1038,6 +1071,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1109,6 +1147,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = &analysis.Analyzer{
@@ -1146,6 +1189,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1212,6 +1260,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1304,6 +1357,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -1363,6 +1421,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1489,6 +1552,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -1558,6 +1626,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -1616,6 +1689,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1685,6 +1763,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -1817,6 +1900,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -1879,6 +1967,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = New(Options{})
@@ -1935,6 +2028,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = &analysis.Analyzer{
@@ -1983,6 +2081,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -2041,6 +2144,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = New(Options{})
@@ -2098,6 +2206,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = New(Options{})
@@ -2154,6 +2267,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer = &analysis.Analyzer{
@@ -2197,6 +2315,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -2257,6 +2380,11 @@ Analyzer descriptors and Rule metadata are exported mutable records. Configure
 before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
 
 VARIABLES
 
@@ -2345,6 +2473,11 @@ transaction isolation or cleanup through arbitrary wrappers. The analyzer owns
 no transaction and runs no target code. Returned descriptors and exported Rule
 metadata must not be mutated concurrently with execution.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -2427,6 +2560,11 @@ before execution and do not mutate descriptors or shared metadata concurrently.
 Checks use supplied syntax/types; package loading and policy enforcement belong
 to the caller or driver, not this package.
 
+Deprecated: go-analysis is replaced by Glippy and will be archived;
+it receives no further fixes, including security fixes. Glippy v1.1.0 and
+later run this analyzer unchanged as a policy rule with the same rule ID;
+see https://github.com/faustbrian/glippy.
+
 VARIABLES
 
 var Analyzer, _ = New(Options{})
@@ -2489,6 +2627,10 @@ executing analyzers or authenticating owner/promotion/overlap claims.
 Construction borrows nested rule Properties maps and Overlaps slices. Treat
 those caller-owned values as immutable while using a registry, including across
 goroutines. Entries returns copies of those collections, not a live view.
+
+Deprecated: go-analysis is replaced by Glippy and will be archived; it receives
+no further fixes, including security fixes. Use the policy rules in Glippy
+v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
 
 TYPES
 
