@@ -1,3 +1,4 @@
+// Deprecated: use the policy rules in github.com/faustbrian/glippy v1.1.0 or later.
 module github.com/faustbrian/go-analysis
 
 go 1.27.0

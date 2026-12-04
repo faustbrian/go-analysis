@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The project follows
 semantic versioning; compatibility decisions are described in
 [the compatibility policy](docs/compatibility.md).
 
+## 1.5.0 - 2026-12-04
+
+### Deprecated
+
+- Deprecate the module, every public package, and `golib-analysis` in favor
+  of the policy rules in [Glippy](https://github.com/faustbrian/glippy)
+  v1.1.0 and later, which run the same analyzers unchanged under the same
+  rule IDs. go-analysis will be archived and receives no further fixes,
+  including security fixes.
+
+This release changes no behavior and removes nothing. Migration: see
+[DEPRECATION.md](DEPRECATION.md).
+
 ## 1.4.0 - 2026-12-03
 
 ### Added

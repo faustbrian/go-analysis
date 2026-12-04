@@ -8,6 +8,14 @@
 [![Go](https://img.shields.io/badge/go-1.27.0-00ADD8?logo=go)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+> [!WARNING]
+> go-analysis is deprecated. Every rule now runs in
+> [Glippy](https://github.com/faustbrian/glippy) v1.1.0 and later as an
+> exact-ID policy rule with the same rule ID, the same findings, and a typed
+> `[lint.policy]` configuration. go-analysis will be archived and receives no
+> further fixes, including security fixes. See [DEPRECATION.md](DEPRECATION.md)
+> for migration steps.
+
 `analysis` is a deterministic `go/analysis` policy suite for Go
 organizations. It enforces repository architecture, context propagation,
 lifecycle ownership, HTTP ownership, secure API migration, and typed secret
@@ -23,8 +31,8 @@ evidence supports an explicit blocking promotion.
 Install the public packages and command from the canonical module path:
 
 ```sh
-go get github.com/faustbrian/go-analysis@v1.4.0
-go install github.com/faustbrian/go-analysis/cmd/golib-analysis@v1.4.0
+go get github.com/faustbrian/go-analysis@v1.5.0
+go install github.com/faustbrian/go-analysis/cmd/golib-analysis@v1.5.0
 ```
 
 Use the [documentation index](docs/README.md) for configuration, rule design,

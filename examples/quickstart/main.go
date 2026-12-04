@@ -2,6 +2,10 @@
 // analysis and policy packages. It validates shared policy structure and prints
 // an inventory count, not analyzer-specific configuration or target findings.
 // The caller owns output; this command does not load or execute target packages.
+//
+// Deprecated: go-analysis is replaced by Glippy and will be archived; it
+// receives no further fixes, including security fixes. Use the policy rules
+// in Glippy v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
 package main
 
 import (

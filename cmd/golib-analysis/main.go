@@ -6,6 +6,10 @@
 // command is not a sandbox or arbitrary-text redactor and package loading uses
 // the invoking environment. main supplies a background context, not a signal
 // cancellation controller. See docs/reference.md for command contracts.
+//
+// Deprecated: go-analysis is replaced by Glippy and will be archived; it
+// receives no further fixes, including security fixes. Use the policy rules
+// in Glippy v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
 package main
 
 import (

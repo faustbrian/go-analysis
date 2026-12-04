@@ -11,4 +11,8 @@
 // fixtures model aliases, closures, embedding, generics and interfaces without
 // claiming a complete language or false-positive oracle. No regeneration or
 // modeled go:generate execution is required or authorized by these headers.
+//
+// Deprecated: go-analysis is replaced by Glippy and will be archived; it
+// receives no further fixes, including security fixes. Use the policy rules
+// in Glippy v1.1.0 and later instead; see https://github.com/faustbrian/glippy.
 package analysistestkit

@@ -2,12 +2,17 @@
 
 ## Supported code
 
-Security fixes target the latest stable v1 release and
-the current `main` branch. Older snapshots may not receive patches. Consumers
-should pin an exact module version and verify its public checksum and trusted
-tag, then update deliberately.
+go-analysis is deprecated in favor of
+[Glippy](https://github.com/faustbrian/glippy) v1.1.0 and later and will be
+archived. It receives no further fixes, including security fixes, in any
+release or on `main`. Move to Glippy, which runs every go-analysis rule
+unchanged under the same rule ID; [DEPRECATION.md](DEPRECATION.md) describes
+the migration.
 
 ## Report a vulnerability
+
+Reports are still read so that a confirmed issue can be checked against
+Glippy, but go-analysis itself will not be patched.
 
 Do not include exploit details, repository secrets, private source, or target
 diagnostic output in a public issue. Use the repository's private security
